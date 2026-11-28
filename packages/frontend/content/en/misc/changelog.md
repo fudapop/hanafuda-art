@@ -2,6 +2,7 @@
 
 ## Recent changes
 
+- **Last card of a round**: When the opponent completes a yaku with the last card in its hand, the round now scores it instead of ending in a draw, and the opponent no longer pauses to decide on koi-koi.
 - **Game assets**: Cards, music, and avatars (including previously saved avatars) now load directly from our dedicated asset host.
 - **Collection piles**: Cards taken by a lucky hand in the first round no longer stay in the collection piles after the next round starts.
 - **Your turn hint**: The prompt above your hand no longer shifts the cards when it is your turn to choose one.

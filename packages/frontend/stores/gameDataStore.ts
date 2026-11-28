@@ -184,6 +184,12 @@ export const useGameDataStore = defineStore('gameData', () => {
     return useCardStore().deck.size < DECK.length
   }
 
+  // Same `decision` state as useDecisionHandler. STOP must beat an exhaustion draw.
+  function stopWasCalled() {
+    const decision = useState<string | null>('decision', () => null)
+    return decision.value === 'stop'
+  }
+
   function endExhaustedRound() {
     // Koi-koi may already have saved a winner. Running out of cards is a draw
     // and replaces that result. endRound() only writes a draw when none exists.
@@ -210,7 +216,13 @@ export const useGameDataStore = defineStore('gameData', () => {
       // Both players have played every card in hand. The deck still holds the
       // undealt remainder; drawing it used to throw around turn 13.
       if (useCardStore().handsEmpty && deckHasBeenDealt()) {
-        endExhaustedRound()
+        // STOP already saved the yaku. Keep it. Koi-koi, or no call, is still
+        // a draw when the hands run out.
+        if (stopWasCalled()) {
+          endRound()
+        } else {
+          endExhaustedRound()
+        }
       }
     }
     return next
