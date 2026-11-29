@@ -132,9 +132,9 @@ const playDrawPhase = async () => {
   while (decisionIsPending.value) {
     await sleep()
   }
-  // STOP ends on the yaku already saved. Advancing with both hands empty
-  // would replace that score with an exhaustion draw.
-  if (stopIsCalled.value) {
+  // STOP ends on the yaku already saved for this round. A leftover stop has
+  // no result and must not end a new deal.
+  if (stopIsCalled.value && ds.getCurrent.result) {
     ds.endRound()
     return
   }

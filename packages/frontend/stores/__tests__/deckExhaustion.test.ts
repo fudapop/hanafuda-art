@@ -197,6 +197,50 @@ describe('deck exhaustion', () => {
     }
   })
 
+  it('clears a stop left open when the player leaves before the next game', () => {
+    const ds = useGameDataStore()
+    const cs = useCardStore()
+    const { callStop, cleanup, stopIsCalled } = useDecisionHandler()
+
+    ds.startRound()
+    callStop()
+    ds.endRound()
+    // nextRound schedules the reset watcher. Leaving the page stops that
+    // watcher before it flushes, which used to keep decision === 'stop'.
+    ds.nextRound()
+    cleanup()
+
+    expect(stopIsCalled.value).toBe(false)
+
+    ds.startRound()
+    expect(cs.hand.p1.size).toBe(8)
+    expect(cs.hand.p2.size).toBe(8)
+    expect(ds.getCurrent.result).toBeUndefined()
+    if (stopIsCalled.value && ds.getCurrent.result) ds.endRound()
+    ds.nextPhase()
+
+    expect(ds.roundOver).toBe(false)
+    expect(ds.exhaustedDraw).toBe(false)
+    expect(cs.hand.p1.size).toBe(8)
+
+    // Reinstall the shared reset watcher for later tests.
+    useDecisionHandler()
+  })
+
+  it('clears a leftover stop when the next round starts', () => {
+    const ds = useGameDataStore()
+    const decision = useState<string | null>('decision', () => null)
+    decision.value = 'stop'
+
+    ds.startRound()
+
+    expect(decision.value).toBeNull()
+    expect(ds.roundOver).toBe(false)
+    expect(useCardStore().hand.p1.size).toBe(8)
+    ds.nextPhase()
+    expect(ds.roundOver).toBe(false)
+  })
+
   it('still ends in a draw when the last card completes no yaku', () => {
     const ds = useGameDataStore()
     reachLastCard('p2')
