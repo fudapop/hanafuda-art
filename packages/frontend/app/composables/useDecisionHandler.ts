@@ -68,6 +68,10 @@ export const useDecisionHandler = () => {
   }
 
   const cleanup = () => {
+    // The reset watcher is flush-deferred. Stopping it on leave drops a STOP
+    // that would otherwise end the next game's first turn.
+    decision.value = null
+    calledBy.value = null
     if (watcher.value) {
       watcher.value()
       watcher.value = null
