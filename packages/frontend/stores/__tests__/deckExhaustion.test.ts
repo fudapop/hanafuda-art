@@ -241,6 +241,33 @@ describe('deck exhaustion', () => {
     expect(ds.roundOver).toBe(false)
   })
 
+  it('does not keep sleeping after a last-card yaku is already showing', async () => {
+    const ds = useGameDataStore()
+    const cs = useCardStore()
+    const ps = usePlayerStore()
+    ds.startRound()
+    if (ps.activePlayer.id !== 'p2') ps.toggleActivePlayer()
+    cs.hand.p2.clear()
+    const decision = useState<'stop' | 'koikoi' | 'pending' | null>('decision', () => null)
+    decision.value = 'pending'
+
+    vi.useFakeTimers()
+    try {
+      let settled = false
+      const pending = useAutoplay()
+        .playTurn()
+        .then(() => {
+          settled = true
+        })
+      await vi.advanceTimersByTimeAsync(500)
+      expect(settled).toBe(true)
+      expect(ds.roundOver).toBe(false)
+      await pending
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('still ends in a draw when the last card completes no yaku', () => {
     const ds = useGameDataStore()
     reachLastCard('p2')

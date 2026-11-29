@@ -114,6 +114,12 @@ export const useAutoplay = () => {
       if (abort.value) break
       try {
         func()
+        await nextTick()
+        // The yaku is already showing and this hand cannot take another turn.
+        if (decisionIsPending.value && !cs.handNotEmpty('p2')) {
+          if (ds.checkCurrentPhase('collect')) collect()
+          break
+        }
         await sleep(sleepTime * 2)
       } catch (err) {
         console.error(err)
@@ -190,5 +196,5 @@ export const useAutoplay = () => {
 
   const endPlay = () => (abort.value = true)
 
-  return { autoPlay, opponentPlay, useOpponent, autoDecision, TURN }
+  return { autoPlay, opponentPlay, useOpponent, autoDecision, playTurn, TURN }
 }
