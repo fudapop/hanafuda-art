@@ -2,10 +2,11 @@
 
 ## Recent changes
 
+- **Ostatnia karta rundy**: Gdy przeciwnik skompletuje yaku ostatnią kartą w swojej ręce, runda jest teraz punktowana, zamiast kończyć się remisem, a przeciwnik nie zatrzymuje się już, aby podjąć decyzję o Koi-Koi.
 - **Zasoby gry**: Karty, muzyka i awatary (w tym wcześniej zapisane awatary) ładują się teraz bezpośrednio z naszego dedykowanego hosta zasobów.
-- **Stosy zebranych kart**: Karty zebrane przez szczęśliwą rękę w pierwszej rundzie nie pozostają już na stosach zebranych kart po rozpoczęciu kolejnej rundy.
-- **Wskazówka o Twojej turze**: Komunikat nad Twoją ręką nie przesuwa już kart, gdy nadchodzi Twoja kolej na wybór jednej z nich.
-- **Plansza gry na telefonie**: Ręka przeciwnika nie nachodzi na górny pasek, a dodatkowa przestrzeń na wysokich telefonach jest rozdzielana w dół planszy.
+- **Stosy zebranych kart**: Karty zebrane przez szczęśliwą rękę w pierwszej rundzie nie pozostają już w stosach zebranych kart po rozpoczęciu kolejnej rundy.
+- **Wskazówka dotycząca Twojej tury**: Komunikat nad Twoją ręką nie przesuwa już kart, gdy nadchodzi Twoja tura na wybór jednej z nich.
+- **Plansza gry na telefonie**: Ręka przeciwnika nie nachodzi na górny pasek, a dodatkowa przestrzeń na wysokim telefonie jest rozdzielana w dół planszy.
 
 ## [2026.11.0] - 2026-11-14
 
