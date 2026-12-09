@@ -94,7 +94,7 @@ const ds = useGameDataStore()
 
 const { getCardUrl } = useCardDesign()
 const { useSelectedCard, useMatchedCards, useActions } = useCardHandler()
-const { decisionIsPending } = useDecisionHandler()
+const { decisionIsPending, stopIsCalled } = useDecisionHandler()
 const { draw, matchOrDiscard, collect } = useActions()
 
 const { errorOnTimeout } = useTimeout()
@@ -132,6 +132,13 @@ const playDrawPhase = async () => {
   while (decisionIsPending.value) {
     await sleep()
   }
+  // STOP ends on the yaku already saved for this round. A leftover stop has
+  // no result and must not end a new deal.
+  if (stopIsCalled.value && ds.getCurrent.result) {
+    ds.endRound()
+    return
+  }
+  if (ds.roundOver) return
   ds.nextPhase()
 }
 

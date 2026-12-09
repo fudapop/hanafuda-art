@@ -184,6 +184,24 @@ export const useGameDataStore = defineStore('gameData', () => {
     return useCardStore().deck.size < DECK.length
   }
 
+  // Same `decision` / `calledBy` state as useDecisionHandler.
+  function koikoiDecisionState() {
+    return {
+      decision: useState<string | null>('decision', () => null),
+      calledBy: useState<string | null>('calledBy', () => null),
+    }
+  }
+
+  function stopWasCalled() {
+    return koikoiDecisionState().decision.value === 'stop'
+  }
+
+  function clearKoikoiDecision() {
+    const state = koikoiDecisionState()
+    state.decision.value = null
+    state.calledBy.value = null
+  }
+
   function endExhaustedRound() {
     // Koi-koi may already have saved a winner. Running out of cards is a draw
     // and replaces that result. endRound() only writes a draw when none exists.
@@ -210,7 +228,13 @@ export const useGameDataStore = defineStore('gameData', () => {
       // Both players have played every card in hand. The deck still holds the
       // undealt remainder; drawing it used to throw around turn 13.
       if (useCardStore().handsEmpty && deckHasBeenDealt()) {
-        endExhaustedRound()
+        // STOP keeps a yaku saved for this round. A leftover stop, or koi-koi
+        // with no cards left, is still an exhaustion draw.
+        if (stopWasCalled() && getCurrent.value.result) {
+          endRound()
+        } else {
+          endExhaustedRound()
+        }
       }
     }
     return next
@@ -226,6 +250,8 @@ export const useGameDataStore = defineStore('gameData', () => {
       return
     }
     exhaustedDraw.value = false
+    // A STOP from the previous visit must not end this deal.
+    clearKoikoiDecision()
     turnPhase.value = PHASES[0]
     turnCounter.value = 1
     roundCounter.value = roundHistory.value.length + 1

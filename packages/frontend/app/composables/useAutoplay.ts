@@ -26,7 +26,8 @@ export const useAutoplay = () => {
   const autoOpponent = useOpponent()
   const abort: Ref<boolean> = storeToRefs(ds).roundOver
 
-  const { koikoiIsCalled, callKoikoi, callStop, decisionIsPending } = useDecisionHandler()
+  const { koikoiIsCalled, callKoikoi, callStop, decisionIsPending, stopIsCalled } =
+    useDecisionHandler()
 
   let sleepTime = 1000
 
@@ -113,6 +114,12 @@ export const useAutoplay = () => {
       if (abort.value) break
       try {
         func()
+        await nextTick()
+        // The yaku is already showing and this hand cannot take another turn.
+        if (decisionIsPending.value && !cs.handNotEmpty('p2')) {
+          if (ds.checkCurrentPhase('collect')) collect()
+          break
+        }
         await sleep(sleepTime * 2)
       } catch (err) {
         console.error(err)
@@ -147,15 +154,24 @@ export const useAutoplay = () => {
       ds.nextPhase()
       return
     }
+    // Koi-koi needs another turn. The CPU cannot take one with an empty hand,
+    // so stop without the usual deliberation.
+    const cpuCanContinue = cs.handNotEmpty('p2')
     const callChance = calcKoikoiChance()
-    const koikoiCalled = cs.handNotEmpty('p2') && Math.floor(Math.random() * 100) < callChance
+    const koikoiCalled = cpuCanContinue && Math.floor(Math.random() * 100) < callChance
     while (decisionIsPending.value) {
-      await sleep(2000)
+      await sleep(cpuCanContinue ? 2000 : 500)
       if (koikoiCalled) {
         callKoikoi()
       } else {
         callStop()
       }
+    }
+    // STOP ends on the yaku already saved. nextPhase() would see two empty
+    // hands and replace that score with an exhaustion draw.
+    if (stopIsCalled.value) {
+      ds.endRound()
+      return
     }
     ds.nextPhase()
   }
@@ -180,5 +196,5 @@ export const useAutoplay = () => {
 
   const endPlay = () => (abort.value = true)
 
-  return { autoPlay, opponentPlay, useOpponent, TURN }
+  return { autoPlay, opponentPlay, useOpponent, autoDecision, playTurn, TURN }
 }
