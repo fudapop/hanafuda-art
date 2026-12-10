@@ -4,7 +4,6 @@
       :data-board-case="scenario"
       data-board-harness
       :field-enabled="false"
-      :hand-enabled="false"
     />
   </GameLayout>
 </template>

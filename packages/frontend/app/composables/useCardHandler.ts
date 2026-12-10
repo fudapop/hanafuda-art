@@ -104,7 +104,9 @@ export const useCardHandler = () => {
       selectCardFromHand(card)
       return
     }
-    // Player is selecting a match from the field
+    // Player is selecting a match from the field. A discard lock must not
+    // block this: the drawn card can require a field choice while the lock
+    // is still held.
     if (matchedCards.value.includes(card)) {
       // Player selected a valid match
       matchSelection(card, selectedCard.value)
@@ -116,12 +118,16 @@ export const useCardHandler = () => {
 
   const handlePlayerDiscard = async () => {
     if (!selectedCard.value) return
+    // Reject hand taps until the next select phase. draw() assigns the
+    // revealed card and must not overwrite a tap made in this window.
+    ds.lockInput()
     cs.discard(selectedCard.value, ds.getCurrent.player)
     ds.logPlayerAction(ds.getCurrent.player, 'discard', [selectedCard.value])
     selectedCard.value = null
   }
 
   const selectCardFromHand = (card: CardName) => {
+    if (ds.inputLocked) return
     const currentPlayer = ds.getCurrent.player
     // Only allow selecting cards that are actually in the current player's hand
     if (!cs.hand[currentPlayer].has(card)) return

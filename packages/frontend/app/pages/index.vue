@@ -3,8 +3,6 @@
     <GameBoard
       :show-loader="showLoader"
       :field-enabled="players[selfKey].isActive && !!selectedCard"
-      :hand-enabled="canInteractLocalHand"
-      :hand-dimmed="players[opponentKey].isActive"
       @completed="handleCompletion"
     >
       <template #loader>
@@ -97,16 +95,6 @@ const {
 const { handsEmpty } = storeToRefs(cs)
 const { players, activePlayer } = storeToRefs(ps)
 const { roundOver, gameOver, turnCounter, exhaustedDraw } = storeToRefs(ds)
-
-// Derived flag: whether the local player's hand should be interactive
-const canInteractLocalHand = computed(() => {
-  if (isReplaying.value) return false
-  const current = ds.getCurrent
-  const key = selfKey.value
-  const can = current.player === key && current.phase === 'select'
-  // Debug output to verify turn perspective on each client
-  return can
-})
 
 const { useSelectedCard } = useCardHandler()
 const selectedCard = useSelectedCard()

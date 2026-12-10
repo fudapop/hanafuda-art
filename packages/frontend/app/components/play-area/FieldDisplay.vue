@@ -148,11 +148,12 @@ const discarding = computed(() =>
 )
 
 const handleDiscard = async (index: number) => {
-  if (!selectedCard.value) return
+  if (!selectedCard.value || ds.inputLocked) return
   displayedCards[index] = selectedCard.value
   await handlePlayerDiscard()
-  await sleep(1500)
-  ds.nextPhase()
+  // The draw phase times the reveal. Waiting here used to leave the phase on
+  // select, so a hand tap was accepted and then replaced by the drawn card.
+  if (!ds.roundOver) ds.nextPhase()
 }
 
 const handleClick = (card: CardName) => {

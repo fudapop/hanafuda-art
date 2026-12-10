@@ -115,6 +115,9 @@ export const useGameDataStore = defineStore('gameData', () => {
   const gameOver = ref(false)
   // Set when a round ends because both hands are empty or the deck has nothing left to draw.
   const exhaustedDraw = ref(false)
+  // Set when the local player discards. Hand taps stay rejected until the next
+  // select phase, so a tap during the discard cannot be overwritten by the draw.
+  const inputLocked = ref(false)
   const eventHistory = reactive<EventLog[]>([])
 
   // Getters
@@ -214,6 +217,10 @@ export const useGameDataStore = defineStore('gameData', () => {
     exhaustedDraw.value = true
   }
 
+  function lockInput() {
+    inputLocked.value = true
+  }
+
   function nextPhase() {
     if (roundOver.value) return // Round ended — stale async code should not advance phase
     // Loop through phases; select -> draw -> select -> etc...
@@ -223,6 +230,8 @@ export const useGameDataStore = defineStore('gameData', () => {
     turnPhase.value = next
     // console.debug("SWITCHED PHASE >>>", getCurrent.value.phase);
     if (next === 'select') {
+      // The discard lock covers draw and collect. The next select can take a hand tap.
+      inputLocked.value = false
       usePlayerStore().toggleActivePlayer()
       if (usePlayerStore().activePlayer.isDealer) _incrementTurn()
       // Both players have played every card in hand. The deck still holds the
@@ -250,6 +259,7 @@ export const useGameDataStore = defineStore('gameData', () => {
       return
     }
     exhaustedDraw.value = false
+    inputLocked.value = false
     // A STOP from the previous visit must not end this deal.
     clearKoikoiDecision()
     turnPhase.value = PHASES[0]
@@ -268,6 +278,7 @@ export const useGameDataStore = defineStore('gameData', () => {
 
   function endRound() {
     if (roundOver.value) return // Already ended — prevent double-call from overwriting result
+    inputLocked.value = false
     if (!getCurrent.value.result)
       saveResult({
         round: roundCounter.value,
@@ -283,6 +294,7 @@ export const useGameDataStore = defineStore('gameData', () => {
   }
 
   function nextRound() {
+    inputLocked.value = false
     // Get the winner of the current round or the last round
     const winner = getCurrent.value?.result?.winner ?? getPreviousResult.value?.winner ?? null
     usePlayerStore().reset(winner)
@@ -311,6 +323,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     roundOver.value = false
     gameOver.value = false
     exhaustedDraw.value = false
+    inputLocked.value = false
     eventHistory.splice(0, eventHistory.length)
     const record = JSON.stringify(roundHistory.value.splice(0))
     return record
@@ -351,6 +364,7 @@ export const useGameDataStore = defineStore('gameData', () => {
       turnPhase.value = data.turnPhase || 'select'
       roundOver.value = data.roundOver || false
       gameOver.value = data.gameOver || false
+      inputLocked.value = false
       eventHistory.splice(0, eventHistory.length, ...data.eventHistory)
       return true
     } catch (error) {
@@ -369,6 +383,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     roundOver,
     gameOver,
     exhaustedDraw,
+    inputLocked,
     eventHistory,
     // Getters
     getCurrent,
@@ -378,6 +393,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     // Actions
     logPlayerAction,
     logSystemMessage,
+    lockInput,
     nextPhase,
     checkCurrentPhase,
     startRound,
