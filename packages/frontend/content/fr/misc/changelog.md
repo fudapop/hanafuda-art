@@ -2,11 +2,13 @@
 
 ## Recent changes
 
-- **Dernière carte d'une manche** : Lorsque l'adversaire complète un yaku avec la dernière carte de sa main, la manche lui attribue désormais les points au lieu de se terminer par une égalité, et l'adversaire ne marque plus de pause pour décider d'un Koi-Koi.
+## [2026.12.0] - 2026-12-06
+
+- **Dernière carte d'une manche** : Lorsque l'adversaire complète un yaku avec la dernière carte de sa main, la manche lui attribue désormais les points au lieu de se terminer par une égalité, et l'adversaire ne s'interrompt plus pour décider d'un koi-koi.
 - **Ressources du jeu** : Les cartes, la musique et les avatars (y compris les avatars précédemment enregistrés) se chargent désormais directement depuis notre hôte de ressources dédié.
-- **Piles de collecte** : Les cartes remportées par une main chanceuse lors de la première manche ne restent plus dans les piles de collecte après le début de la manche suivante.
+- **Piles de collecte** : Les cartes prises par une main chanceuse lors de la première manche ne restent plus dans les piles de collecte après le début de la manche suivante.
 - **Indication de votre tour** : L'invite au-dessus de votre main ne décale plus les cartes lorsqu'il s'agit de votre tour d'en choisir une.
-- **Plateau de jeu sur téléphone** : La main de l'adversaire s'affiche clairement en dessous de la barre supérieure, et l'espace supplémentaire sur les téléphones tout en hauteur est réparti sur l'ensemble du plateau.
+- **Plateau de jeu sur téléphone** : La main de l'adversaire est bien dégagée de la barre supérieure, et l'espace supplémentaire sur les téléphones de grande taille est réparti sur le plateau.
 
 ## [2026.11.0] - 2026-11-14
 
