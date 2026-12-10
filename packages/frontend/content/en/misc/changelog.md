@@ -2,6 +2,8 @@
 
 ## Recent changes
 
+- **Show Table**: Peeking at the table from the results screen no longer freezes the game, and the results come back when the round ends.
+
 ## [2026.12.0] - 2026-12-06
 
 - **Last card of a round**: When the opponent completes a yaku with the last card in its hand, the round now scores it instead of ending in a draw, and the opponent no longer pauses to decide on koi-koi.
