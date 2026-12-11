@@ -3,6 +3,7 @@
 ## Recent changes
 
 - **Show Table**: Peeking at the table from the results screen no longer freezes the game, and the results come back when the round ends.
+- **Hand taps**: Your hand dims while you wait, including the opponent's turn and your own draw, the turn prompt appears as soon as it is your turn, and a tap right after a discard cannot change the card you draw.
 
 ## [2026.12.0] - 2026-12-06
 

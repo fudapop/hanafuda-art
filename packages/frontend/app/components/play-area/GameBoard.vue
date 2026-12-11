@@ -62,12 +62,13 @@
 
         <div
           :class="['min-w-0 transition-opacity duration-200', handDimmed && 'opacity-80']"
+          :aria-disabled="handDimmed ? 'true' : undefined"
           data-board-player-hand
         >
           <div class="board-hand fit-cards py-2 sm:py-3">
             <HandDisplay
               :id="selfKey"
-              :can-interact="handEnabled"
+              :can-interact="canInteractLocalHand"
             />
           </div>
         </div>
@@ -83,14 +84,10 @@ withDefaults(
   defineProps<{
     showLoader?: boolean
     fieldEnabled?: boolean
-    handEnabled?: boolean
-    handDimmed?: boolean
   }>(),
   {
     showLoader: false,
     fieldEnabled: false,
-    handEnabled: false,
-    handDimmed: false,
   },
 )
 
@@ -99,4 +96,6 @@ const emit = defineEmits<{
 }>()
 
 const { selfKey, opponentKey } = useLocalPlayerPerspective()
+const { canInteractLocalHand } = useLocalHandInteraction()
+const handDimmed = computed(() => !canInteractLocalHand.value)
 </script>
