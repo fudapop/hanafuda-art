@@ -2,8 +2,10 @@
 
 ## Recent changes
 
+## [2026.12.1] - 2026-12-13
+
 - **Pokaż stół**: Podglądanie stołu z ekranu wyników nie powoduje już zawieszania gry, a wyniki powracają po zakończeniu rundy.
-- **Stuknięcia w karty na ręce**: Twoje karty na ręce są przyciemnione podczas oczekiwania, w tym podczas tury przeciwnika i własnego dociągania, komunikat o turze pojawia się, gdy tylko nadejdzie Twoja kolej, a stuknięcie tuż po odrzuceniu karty nie może zmienić dociąganej karty.
+- **Stuknięcia w karty na ręce**: Karty na ręce ulegają przyciemnieniu podczas oczekiwania, w tym podczas tury przeciwnika i Twojego własnego dociągu, komunikat o turze pojawia się, gdy tylko nadejdzie Twoja kolej, a stuknięcie tuż po odrzuceniu karty nie może zmienić dociąganej karty.
 
 ## [2026.12.0] - 2026-12-06
 
