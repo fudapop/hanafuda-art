@@ -2,6 +2,8 @@
 
 ## Recent changes
 
+## [2026.12.1] - 2026-12-13
+
 - **Afficher la table** : Jeter un coup d'œil à la table depuis l'écran des résultats ne fige plus le jeu, et les résultats réapparaissent lorsque la manche se termine.
 - **Appuis sur la main** : Votre main s'assombrit pendant que vous attendez, y compris pendant le tour de l'adversaire et votre propre pioche, l'invite de tour apparaît dès que c'est à votre tour, et un appui juste après une défausse ne peut pas changer la carte que vous piochez.
 
