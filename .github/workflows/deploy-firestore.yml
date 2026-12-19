@@ -68,6 +68,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           GIT_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
@@ -96,28 +97,21 @@ jobs:
             git diff --quiet "$other_sha" "$head_sha" -- "${watched_files[@]}"
           }
 
-          # A skipped firestore-rules job did not retest the files. Accept the
-          # current config only when a completed main CI run already tested the
-          # same rules, indexes, and firebase.json successfully.
+          # A skipped firestore-rules job did not retest the files. Walk git
+          # history for commits whose watched files still match HEAD, and accept
+          # the current config only when a completed main CI run tested those
+          # files successfully. This follows the last rules change instead of
+          # stopping after a fixed number of unrelated CI runs.
           require_current_files_tested() {
-            local page=1
             local found=false
-            local runs count run_id run_sha conclusion
-            while [ "$page" -le 10 ]; do
-              runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=20&page=${page}")"
-              count="$(printf '%s' "$runs" | jq '.workflow_runs | length')"
-              if [ "$count" -eq 0 ]; then
+            local run_sha runs run_id conclusion
+            while IFS= read -r run_sha; do
+              if ! files_match "$run_sha"; then
                 break
               fi
-              while IFS=$'\t' read -r run_id run_sha; do
+              runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${run_sha}&branch=main&event=push&status=completed&per_page=10")"
+              while IFS= read -r run_id; do
                 [ -z "$run_id" ] && continue
-                git cat-file -e "${run_sha}^{commit}" >/dev/null 2>&1 || git fetch --no-tags origin "$run_sha"
-                if ! git merge-base --is-ancestor "$run_sha" "$head_sha"; then
-                  continue
-                fi
-                if ! files_match "$run_sha"; then
-                  continue
-                fi
                 conclusion="$(firestore_rules_conclusion "$run_id")"
                 case "$conclusion" in
                   success)
@@ -132,9 +126,8 @@ jobs:
                   *)
                     ;;
                 esac
-              done < <(printf '%s' "$runs" | jq -r '.workflow_runs[] | [.id, .head_sha] | @tsv')
-              page=$((page + 1))
-            done
+              done < <(printf '%s' "$runs" | jq -r '.workflow_runs[].id')
+            done < <(git rev-list "$head_sha")
             if [ "$found" != true ]; then
               echo "Refusing to deploy. No successful CI / firestore-rules run found for the current Firestore config."
               exit 1
@@ -232,6 +225,11 @@ jobs:
               ;;
             cancelled|skipped)
               if [ -z "$last_sha" ]; then
+                if [ "$RUN_CONCLUSION" != "success" ]; then
+                  echo "CI run concluded '${RUN_CONCLUSION}'; not using the first-publish fallback."
+                  echo "deploy=false" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
                 echo "CI / firestore-rules was ${conclusion} on this run; checking that the current config was tested earlier."
                 require_current_files_tested
                 echo "deploy=true" >> "$GITHUB_OUTPUT"
