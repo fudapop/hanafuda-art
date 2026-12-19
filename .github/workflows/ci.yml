@@ -117,6 +117,7 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - '.npmrc'
+              - '.dockerignore'
               - '.github/workflows/ci.yml'
             i18n:
               - 'scripts/i18n/**'
@@ -216,7 +217,7 @@ jobs:
 
   lint:
     needs: changes
-    if: ${{ needs.changes.outputs.frontend == 'true' }}
+    if: ${{ needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -233,8 +234,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
+      - name: Lint frontend
+        if: ${{ needs.changes.outputs.frontend == 'true' }}
+        run: pnpm -F @hanafuda/frontend lint
+
+      - name: Lint backend
+        if: ${{ needs.changes.outputs.backend == 'true' }}
+        run: pnpm -F @hanafuda/backend lint
 
   build-frontend:
     needs: changes
@@ -307,6 +313,28 @@ jobs:
 
       - name: Build backend
         run: pnpm build:backend
+
+  test-backend:
+    needs: changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test backend
+        run: pnpm test:backend
 
   i18n-script:
     needs: changes

@@ -1,32 +1,28 @@
 FROM node:22-slim AS base
 RUN corepack enable
-
 WORKDIR /app
 
-# Copy workspace root files
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-
-# Copy package manifests
+FROM base AS build
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY packages/shared/package.json packages/shared/
 COPY packages/backend/package.json packages/backend/
-COPY packages/landing/package.json packages/landing/
-
-# Install dependencies
 RUN pnpm install --frozen-lockfile --filter @hanafuda/backend...
-
-# Copy source
 COPY packages/shared/ packages/shared/
 COPY packages/backend/ packages/backend/
-COPY packages/landing/ packages/landing/
-
-# `pnpm start` runs node dist/index.js. The previous image never compiled.
 RUN pnpm --filter @hanafuda/backend build
 
-# The server serves ../landing/dist. The page in the repo is index.html.
-RUN mkdir -p packages/landing/dist \
-  && cp packages/landing/index.html packages/landing/dist/index.html
+FROM base AS runner
+ENV NODE_ENV=production
+ENV PORT=8080
+WORKDIR /app
+
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
+COPY packages/shared/package.json packages/shared/
+COPY packages/backend/package.json packages/backend/
+RUN pnpm install --frozen-lockfile --prod --filter @hanafuda/backend...
+COPY --from=build /app/packages/backend/dist packages/backend/dist
 
 WORKDIR /app/packages/backend
-
-EXPOSE 3000
-CMD ["pnpm", "start"]
+USER node
+EXPOSE 8080
+CMD ["node", "dist/index.js"]
