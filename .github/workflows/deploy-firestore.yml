@@ -1,13 +1,16 @@
 name: Deploy Firestore
 
 # Deploys Firestore rules and indexes to new-hanafuda after CI has tested them.
-# This workflow lives on main and only starts from a push to main, so pull
-# requests and forks never receive these credentials.
+# Automatic runs start from CI on main. A maintainer can also dispatch this
+# workflow from main to publish the current rules unconditionally.
+# Pull requests and forks never receive these credentials. Workload Identity
+# Federation accepts only tokens whose ref is refs/heads/main.
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,10 +22,19 @@ concurrency:
 jobs:
   deploy-firestore:
     if: >-
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main' &&
       github.repository == 'fudapop/hanafuda-art' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      (
+        (
+          github.event_name == 'workflow_dispatch' &&
+          github.ref == 'refs/heads/main'
+        ) ||
+        (
+          github.event_name == 'workflow_run' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          github.event.workflow_run.head_repository.full_name == github.repository
+        )
+      )
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -31,29 +43,115 @@ jobs:
       id-token: write
     steps:
       - name: Checkout the tested commit
+        if: github.event_name == 'workflow_run'
         uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Checkout main
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       # Diff against the last successful publish, not just the previous commit.
       # CI cancels an in-progress main run when the next merge lands. The newer
       # run can be an unrelated commit whose own diff does not touch the rules,
       # while the tree still contains the unpublished rules from the cancelled run.
+      # The first publish has no recorded SHA, so it deploys instead of guessing
+      # from HEAD^. A manual dispatch always publishes after the same safety checks.
       - name: Decide whether to deploy
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          GIT_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin main
           paths='^(packages/frontend/firestore\.rules|packages/frontend/firestore\.indexes\.json|packages/frontend/firebase\.json)$'
+          watched_files=(
+            packages/frontend/firestore.rules
+            packages/frontend/firestore.indexes.json
+            packages/frontend/firebase.json
+          )
           head_sha="$(git rev-parse HEAD)"
           if ! git merge-base --is-ancestor "$head_sha" origin/main; then
             echo "Tested commit ${head_sha} is not on origin/main; refusing to deploy."
             exit 1
           fi
+
+          firestore_rules_conclusion() {
+            local run_id="$1"
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs" \
+              --jq '.jobs[] | select(.name == "firestore-rules") | .conclusion' | tail -n 1
+          }
+
+          files_match() {
+            local other_sha="$1"
+            git cat-file -e "${other_sha}^{commit}" >/dev/null 2>&1 || git fetch --no-tags origin "$other_sha"
+            git diff --quiet "$other_sha" "$head_sha" -- "${watched_files[@]}"
+          }
+
+          # A skipped firestore-rules job did not retest the files. Walk git
+          # history for commits whose watched files still match HEAD, and accept
+          # the current config only when a completed main CI run tested those
+          # files successfully. This follows the last rules change instead of
+          # stopping after a fixed number of unrelated CI runs.
+          require_current_files_tested() {
+            local found=false
+            local run_sha runs run_id conclusion
+            while IFS= read -r run_sha; do
+              if ! files_match "$run_sha"; then
+                break
+              fi
+              runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${run_sha}&branch=main&event=push&status=completed&per_page=10")"
+              while IFS= read -r run_id; do
+                [ -z "$run_id" ] && continue
+                conclusion="$(firestore_rules_conclusion "$run_id")"
+                case "$conclusion" in
+                  success)
+                    echo "CI / firestore-rules succeeded for ${run_sha}, whose Firestore config matches ${head_sha}."
+                    found=true
+                    break 2
+                    ;;
+                  failure|timed_out|startup_failure)
+                    echo "Refusing to deploy. CI / firestore-rules for matching config at ${run_sha} is '${conclusion}'."
+                    exit 1
+                    ;;
+                  *)
+                    ;;
+                esac
+              done < <(printf '%s' "$runs" | jq -r '.workflow_runs[].id')
+            done < <(git rev-list "$head_sha")
+            if [ "$found" != true ]; then
+              echo "Refusing to deploy. No successful CI / firestore-rules run found for the current Firestore config."
+              exit 1
+            fi
+          }
+
+          require_ci_success() {
+            local ci_json status conclusion
+            ci_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${head_sha}&branch=main&event=push&per_page=10")"
+            status="$(printf '%s' "$ci_json" | jq -r '.workflow_runs[0].status // empty')"
+            conclusion="$(printf '%s' "$ci_json" | jq -r '[.workflow_runs[] | select(.status == "completed")][0].conclusion // empty')"
+            if [ -z "$status" ]; then
+              echo "No CI run found for ${head_sha} on main; refusing to deploy."
+              exit 1
+            fi
+            if [ "$status" != "completed" ]; then
+              echo "CI for ${head_sha} is still ${status}; refusing to deploy."
+              exit 1
+            fi
+            if [ "$conclusion" != "success" ]; then
+              echo "CI for ${head_sha} concluded '${conclusion}'; refusing to deploy."
+              exit 1
+            fi
+          }
 
           last_sha=""
           ids="$(gh api "repos/${GITHUB_REPOSITORY}/deployments?environment=firestore&per_page=20" --jq '.[].id')"
@@ -77,21 +175,42 @@ jobs:
               echo "Published commit ${last_sha} is not an ancestor of ${head_sha}; refusing to deploy out of order."
               exit 1
             fi
-            base="$last_sha"
-          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
-            base="HEAD^"
-          else
-            base=""
           fi
 
-          if [ -z "$base" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$GIT_REF" != "refs/heads/main" ]; then
+              echo "Manual deploys must run from refs/heads/main, not ${GIT_REF}."
+              exit 1
+            fi
+            if [ "$head_sha" != "$(git rev-parse origin/main)" ]; then
+              echo "Manual deploys must publish the current origin/main commit."
+              exit 1
+            fi
+            require_ci_success
+            require_current_files_tested
+            echo "Manual dispatch; deploying ${head_sha} unconditionally."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" != "workflow_run" ]; then
+            echo "Unsupported event ${EVENT_NAME}; refusing to deploy."
+            exit 1
+          fi
+          if [ -z "$RUN_ID" ]; then
+            echo "Missing CI workflow run id; refusing to deploy."
+            exit 1
+          fi
+
+          changed=false
+          if [ -z "$last_sha" ]; then
+            echo "No successful firestore deployment is recorded; deploying ${head_sha}."
             changed=true
-          elif git diff --name-only "$base" HEAD | grep -Eq "$paths"; then
-            echo "Firestore config differs from ${base}."
+          elif git diff --name-only "$last_sha" HEAD | grep -Eq "$paths"; then
+            echo "Firestore config differs from ${last_sha}."
             changed=true
           else
-            echo "Firestore config matches ${base}; nothing to deploy."
-            changed=false
+            echo "Firestore config matches ${last_sha}; nothing to deploy."
           fi
 
           if [ "$changed" != true ]; then
@@ -99,14 +218,25 @@ jobs:
             exit 0
           fi
 
-          conclusion="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs" --jq '.jobs[] | select(.name == "firestore-rules") | .conclusion' | tail -n 1)"
+          conclusion="$(firestore_rules_conclusion "$RUN_ID")"
           case "$conclusion" in
             success)
               echo "deploy=true" >> "$GITHUB_OUTPUT"
               ;;
             cancelled|skipped)
-              echo "CI / firestore-rules was ${conclusion}. A later successful run will publish rules that are still undeployed."
-              echo "deploy=false" >> "$GITHUB_OUTPUT"
+              if [ -z "$last_sha" ]; then
+                if [ "$RUN_CONCLUSION" != "success" ]; then
+                  echo "CI run concluded '${RUN_CONCLUSION}'; not using the first-publish fallback."
+                  echo "deploy=false" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+                echo "CI / firestore-rules was ${conclusion} on this run; checking that the current config was tested earlier."
+                require_current_files_tested
+                echo "deploy=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "CI / firestore-rules was ${conclusion}. A later successful run will publish rules that are still undeployed."
+                echo "deploy=false" >> "$GITHUB_OUTPUT"
+              fi
               ;;
             *)
               echo "Refusing to deploy. CI / firestore-rules conclusion is '${conclusion:-missing}'."
