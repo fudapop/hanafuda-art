@@ -27,9 +27,14 @@ export function rateLimitMiddleware(
   config: RateLimitConfig,
   store: RateLimitStore = new Map(),
 ): MiddlewareHandler<AppEnv> {
+  let lastPruneAt = 0
+
   return async (c, next) => {
     const now = Date.now()
-    pruneExpired(store, now)
+    if (now - lastPruneAt >= config.windowMs) {
+      pruneExpired(store, now)
+      lastPruneAt = now
+    }
 
     const uid = c.get('user')?.uid
     const key = uid ? `uid:${uid}` : `ip:${getClientIp(c)}`

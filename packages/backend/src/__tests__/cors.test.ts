@@ -12,6 +12,11 @@ describe('CORS', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe(TEST_ORIGIN)
     expect(response.headers.get('Access-Control-Allow-Credentials')).toBe('true')
+    const exposed = response.headers.get('Access-Control-Expose-Headers')?.toLowerCase() ?? ''
+    expect(exposed).toContain('retry-after')
+    expect(exposed).toContain('x-ratelimit-limit')
+    expect(exposed).toContain('x-ratelimit-remaining')
+    expect(exposed).toContain('x-ratelimit-reset')
   })
 
   it('allows the play.fudapop.com origin by default', async () => {

@@ -45,6 +45,28 @@ describe('rate limiting', () => {
     expect(limited.headers.get('Retry-After')).toBeTruthy()
   })
 
+  it('does not let a caller rotate a spoofed X-Forwarded-For prefix', async () => {
+    const app = createTestApp({
+      config: testConfig({ rateLimit: { max: 1, windowMs: 60_000 } }),
+    })
+
+    const first = await app.request('/api/v1/me', {
+      headers: {
+        Origin: 'https://newhanafuda.art',
+        'X-Forwarded-For': '192.0.2.1, 203.0.113.50',
+      },
+    })
+    expect(first.status).toBe(401)
+
+    const limited = await app.request('/api/v1/me', {
+      headers: {
+        Origin: 'https://newhanafuda.art',
+        'X-Forwarded-For': '198.51.100.9, 203.0.113.50',
+      },
+    })
+    expect(limited.status).toBe(429)
+  })
+
   it('falls back to client IP when the request is not authenticated', async () => {
     const app = createTestApp({
       config: testConfig({ rateLimit: { max: 1, windowMs: 60_000 } }),
