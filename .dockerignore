@@ -1,0 +1,17 @@
+.git
+.github
+.nuxt
+.output
+.firebase
+infra
+docs
+notes
+**/node_modules
+**/dist
+**/.nuxt
+**/.output
+packages/frontend
+packages/landing
+*.md
+.env
+.env.*

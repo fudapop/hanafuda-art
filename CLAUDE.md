@@ -30,8 +30,8 @@ packages/
     content/                  # Nuxt Content markdown (localized static pages)
     lib/                      # Shared libraries (IndexedDB abstractions)
     server/                   # Nuxt server routes
-  backend/                    # Hono server → Railway
-    src/                      # API routes, serves landing page
+  backend/                    # Hono API → Cloud Run
+    src/                      # API routes, auth middleware, Firebase Admin
   shared/                     # @hanafuda/shared types & constants
     src/                      # Shared exports
   landing/                    # Static marketing page for fudapop.com
