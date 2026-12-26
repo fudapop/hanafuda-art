@@ -81,6 +81,17 @@ jobs:
             exit 1
           fi
 
+          watched_files=(
+            packages/backend
+            packages/shared
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            .npmrc
+            .dockerignore
+            .github/workflows/ci.yml
+          )
+
           require_ci_success() {
             local ci_json status conclusion
             ci_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${head_sha}&branch=main&event=push&per_page=10")"
@@ -96,6 +107,81 @@ jobs:
             fi
             if [ "$conclusion" != "success" ]; then
               echo "CI for ${head_sha} concluded '${conclusion}'; refusing to deploy."
+              exit 1
+            fi
+          }
+
+          job_conclusion() {
+            local run_id="$1"
+            local job_name="$2"
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs" \
+              --jq ".jobs[] | select(.name == \"${job_name}\") | .conclusion" | tail -n 1
+          }
+
+          # A skipped backend job did not retest the image inputs. Overall CI
+          # success is not enough: a later docs-only commit can skip
+          # build-backend and test-backend after an earlier backend failure.
+          backend_jobs_conclusion() {
+            local run_id="$1"
+            local job conclusion
+            local saw_failure=false
+            local saw_success=true
+            for job in typecheck lint build-backend test-backend; do
+              conclusion="$(job_conclusion "$run_id" "$job")"
+              case "$conclusion" in
+                success)
+                  ;;
+                failure|timed_out|startup_failure)
+                  saw_failure=true
+                  ;;
+                *)
+                  saw_success=false
+                  ;;
+              esac
+            done
+            if [ "$saw_failure" = true ]; then
+              echo failure
+            elif [ "$saw_success" = true ]; then
+              echo success
+            else
+              echo skipped
+            fi
+          }
+
+          files_match() {
+            local other_sha="$1"
+            git cat-file -e "${other_sha}^{commit}" >/dev/null 2>&1 || git fetch --no-tags origin "$other_sha"
+            git diff --quiet "$other_sha" "$head_sha" -- "${watched_files[@]}"
+          }
+
+          require_current_backend_tested() {
+            local found=false
+            local run_sha runs run_id conclusion
+            while IFS= read -r run_sha; do
+              if ! files_match "$run_sha"; then
+                break
+              fi
+              runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${run_sha}&branch=main&event=push&status=completed&per_page=10")"
+              while IFS= read -r run_id; do
+                [ -z "$run_id" ] && continue
+                conclusion="$(backend_jobs_conclusion "$run_id")"
+                case "$conclusion" in
+                  success)
+                    echo "CI backend checks succeeded for ${run_sha}, whose backend inputs match ${head_sha}."
+                    found=true
+                    break 2
+                    ;;
+                  failure)
+                    echo "Refusing to deploy. CI backend checks for matching inputs at ${run_sha} failed."
+                    exit 1
+                    ;;
+                  *)
+                    ;;
+                esac
+              done < <(printf '%s' "$runs" | jq -r '.workflow_runs[].id')
+            done < <(git rev-list "$head_sha")
+            if [ "$found" != true ]; then
+              echo "Refusing to deploy. No successful CI backend checks found for the current backend inputs."
               exit 1
             fi
           }
@@ -133,6 +219,7 @@ jobs:
               exit 1
             fi
             require_ci_success
+            require_current_backend_tested
             echo "Manual dispatch; deploying ${head_sha}."
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -150,12 +237,14 @@ jobs:
 
           if [ -z "$last_sha" ]; then
             echo "No successful backend deployment is recorded; deploying ${head_sha}."
+            require_current_backend_tested
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           if git diff --name-only "$last_sha" HEAD | grep -Eq "$paths"; then
             echo "Backend sources differ from ${last_sha}."
+            require_current_backend_tested
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "Backend sources match ${last_sha}; nothing to deploy."
