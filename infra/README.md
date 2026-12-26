@@ -11,7 +11,7 @@ Terraform 1.17.2 and the Google provider 8.11.0 are pinned in each root module. 
 | Path | What it manages | Who applies it |
 | --- | --- | --- |
 | `infra/bootstrap` | State bucket, APIs, Workload Identity pool and providers, Terraform plan and apply service accounts | Andre, once, from a machine with user credentials |
-| `infra/new-hanafuda` | Application identities, monthly billing budget, public R2 assets/domain, and private card-original archive | GitHub Actions, from `main`, after approval |
+| `infra/new-hanafuda` | Application identities, monthly billing budget, public R2 assets/domain, private card-original archive, Artifact Registry, and the Cloud Run API | GitHub Actions, from `main`, after approval |
 | `infra/modules/github-wif` | Workload Identity pool and GitHub OIDC providers | Called by bootstrap |
 | `infra/modules/budget` | A billing budget with alerts at 50%, 90%, and 100% of actual spend | Called by `new-hanafuda` |
 
@@ -22,7 +22,9 @@ Terraform 1.17.2 and the Google provider 8.11.0 are pinned in each root module. 
 - This Terraform does not create the Google Cloud project and does not attach a billing account.
 - Firestore rules and indexes stay in `packages/frontend` and deploy with `firebase deploy`, the workflow from the Firestore rules pull request. Terraform only creates the identity that workflow assumes.
 - Firebase Auth email templates are not managed here. Do not import or edit Identity Platform config to make Terraform quiet.
-- R2 card storage and its operator approval gates are documented in [r2-card-assets.md](./r2-card-assets.md). Cloud Run is not managed here.
+- R2 card storage and its operator approval gates are documented in [r2-card-assets.md](./r2-card-assets.md).
+- Cloud Run domain mapping for `api.fudapop.com` is not in this stack. The API is reached on the default `*.run.app` URL until the domains phase.
+- Image deploys are not Terraform. `.github/workflows/deploy-backend.yml` builds `packages/backend`, pushes the commit SHA to Artifact Registry, and updates the Cloud Run revision.
 
 ## One-time setup
 
@@ -47,7 +49,7 @@ gcloud billing projects link new-hanafuda --billing-account=BILLING_ACCOUNT_ID
 
 ### 2. Choose a region
 
-The region is not decided. The Cloud Storage Always Free tier covers only `us-central1`, `us-east1`, and `us-west1`. The state bucket lives in whatever region you set. A bucket outside those three regions is billed.
+The bootstrap state bucket region is independent of the application region. The Cloud Storage Always Free tier covers only `us-central1`, `us-east1`, and `us-west1`. The state bucket lives in whatever region you set. A bucket outside those three regions is billed.
 
 ```bash
 cd infra/bootstrap
@@ -56,7 +58,7 @@ cp terraform.tfvars.example terraform.tfvars
 
 Edit `region` in `terraform.tfvars`. Leave the project id as `new-hanafuda` unless that project is wrong. `terraform.tfvars` is gitignored.
 
-Use the same region later for the GitHub variable `TF_VAR_region`. Nothing in `infra/new-hanafuda` is regional yet, so that variable can stay empty until you need it.
+Cloud Run and Artifact Registry use `us-west4`, the same region as Firestore. Realtime Database stays in `us-central1`. Set the GitHub variable `TF_VAR_region` to `us-west4`. An empty value is treated as `us-west4`.
 
 ### 3. Create the GitHub environment before merging
 
@@ -131,9 +133,17 @@ This creates:
 - Workload Identity pool `github-terraform-apply` and provider `github`. Its condition requires this repository, `refs/heads/main`, subject `repo:fudapop/hanafuda-art:environment:terraform`, and `environment` claim `terraform`. Only `terraform-apply` is bound to this pool.
 - Service accounts `terraform-plan` and `terraform-apply`, with no keys.
 
-`terraform-plan` can read IAM, enabled APIs, project metadata, and the state object. It can also create and delete objects whose names end in `.tflock`, because `terraform init` locks state and `-lock=false` only skips the lock during a backend migration. It cannot replace the state file. It does not get `roles/viewer`, because that role can read Firestore and Cloud Storage data. Re-apply bootstrap after pulling this change or plan init fails with 403 on the lock object. `terraform-apply` can manage service accounts and project IAM, and it can enable APIs. `roles/resourcemanager.projectIamAdmin` can grant any project role; that is what lets it attach the Firestore and Vertex roles. `roles/serviceusage.serviceUsageAdmin` is what lets it enable `aiplatform.googleapis.com`. Neither role is `roles/editor` or `roles/owner`. The managed API resource sets `disable_on_destroy` to false.
+`terraform-plan` can read IAM, enabled APIs, project metadata, Cloud Run, Artifact Registry, and the state object. It can also create and delete objects whose names end in `.tflock`, because `terraform init` locks state and `-lock=false` only skips the lock during a backend migration. It cannot replace the state file. It does not get `roles/viewer`, because that role can read Firestore and Cloud Storage data. Re-apply bootstrap after pulling this change or plan init fails with 403 on the lock object. `terraform-apply` can manage service accounts and project IAM, and it can enable APIs. `roles/resourcemanager.projectIamAdmin` can grant any project role; that is what lets it attach the Firestore and Vertex roles. `roles/serviceusage.serviceUsageAdmin` is what lets it enable `aiplatform.googleapis.com`, `run.googleapis.com`, and `artifactregistry.googleapis.com`. `roles/run.admin` creates the Cloud Run service and grants `roles/run.invoker`. `roles/artifactregistry.admin` creates the Docker repository. `roles/iam.serviceAccountUser` on the Cloud Run runtime account is granted later by `infra/new-hanafuda`, not on the project. Neither apply role is `roles/editor` or `roles/owner`. The managed API resource sets `disable_on_destroy` to false.
 
-If you already applied an older bootstrap, apply this one again before the managed stack. The apply identity needs the service-usage admin role before it can enable Vertex AI.
+If you already applied an older bootstrap, apply this one again before the managed stack. The apply identity needs the service-usage admin role before it can enable Vertex AI, and it needs the Cloud Run and Artifact Registry roles before it can create those resources. Plan needs `roles/run.viewer` and `roles/artifactregistry.reader` before it can refresh them. Bootstrap also enables `run.googleapis.com` and `artifactregistry.googleapis.com` so the first pull-request plan can read those APIs.
+
+One-time local apply, from `infra/bootstrap`, after `gcloud auth application-default login`:
+
+```bash
+terraform init -input=false
+terraform plan
+terraform apply
+```
 
 Copy the outputs:
 
@@ -285,10 +295,11 @@ In `fudapop/hanafuda-art` → Settings → Secrets and variables → Actions →
 | `GCP_TERRAFORM_APPLY_WORKLOAD_IDENTITY_PROVIDER` | Bootstrap output `gcp_terraform_apply_workload_identity_provider`. Pool `github-terraform-apply`, provider `github` |
 | `GCP_FIRESTORE_DEPLOY_SERVICE_ACCOUNT` | `firestore-deploy@new-hanafuda.iam.gserviceaccount.com` |
 | `GCP_TRANSLATE_SERVICE_ACCOUNT` | `hanafuda-github-translate@new-hanafuda.iam.gserviceaccount.com` |
+| `GCP_BACKEND_DEPLOY_SERVICE_ACCOUNT` | `backend-deploy@new-hanafuda.iam.gserviceaccount.com` |
 | `GCP_TERRAFORM_PLAN_WORKLOAD_IDENTITY_PROVIDER` | Bootstrap output `gcp_terraform_plan_workload_identity_provider`. The provider id is `github-pull-request` |
 | `GCP_TERRAFORM_PLAN_SERVICE_ACCOUNT` | `terraform-plan@new-hanafuda.iam.gserviceaccount.com` |
 | `GCP_TERRAFORM_APPLY_SERVICE_ACCOUNT` | `terraform-apply@new-hanafuda.iam.gserviceaccount.com` |
-| `TF_VAR_region` | Optional. The region you chose in step 2, once you want it recorded for later regional resources |
+| `TF_VAR_region` | `us-west4`. Cloud Run and Artifact Registry use this region. An empty value is treated as `us-west4` |
 | `TF_VAR_billing_account_id` | Optional. The billing account id. Set together with the amount |
 | `TF_VAR_budget_amount` | Optional. Whole US dollars, such as `25` |
 | `TF_VAR_cloudflare_account_id` | Cloudflare account ID for the R2 bucket |
@@ -299,6 +310,8 @@ Set `CLOUDFLARE_PLAN_API_TOKEN` as a repository Actions secret with read-only ac
 `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_FIRESTORE_DEPLOY_SERVICE_ACCOUNT` are the names the Firestore deploy workflow reads. Plan uses the pull-request provider. Apply uses `GCP_TERRAFORM_APPLY_WORKLOAD_IDENTITY_PROVIDER`, the provider in pool `github-terraform-apply`. The shared `github` provider rejects `pull_request_target` as well as every ref other than `refs/heads/main`.
 
 `GCP_PROJECT_ID` and `GCP_TRANSLATE_SERVICE_ACCOUNT` configure [Translate content](../.github/workflows/translate-content.yml). It calls Vertex AI through `scripts/i18n-translate.ts` as `hanafuda-github-translate` (`roles/aiplatform.user`), using `GCP_WORKLOAD_IDENTITY_PROVIDER` for authentication. The binding is `attribute.ref/refs/heads/main` on the `github` pool, the same limit as Firestore deploy, so manual runs must select `main`. No Gemini API key is needed.
+
+`GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_BACKEND_DEPLOY_SERVICE_ACCOUNT` configure [Deploy backend](../.github/workflows/deploy-backend.yml). That workflow waits for CI on `main`, then builds `packages/backend/Dockerfile` with the repository root as context, pushes `us-west4-docker.pkg.dev/new-hanafuda/hanafuda-backend/api:<commit-sha>`, deploys that digest to Cloud Run service `hanafuda-api`, sets the startup probe to `/api/health`, and checks `<service-url>/api/health`. Overall CI success is not enough: a later docs-only commit can skip `build-backend` and `test-backend`. The workflow deploys only when those backend checks, plus typecheck and lint, succeeded for the current backend inputs, either on that commit or on an earlier commit whose inputs still match. The binding is `attribute.ref/refs/heads/main` on the `github` pool. The first apply creates the service from `us-docker.pkg.dev/cloudrun/container/hello` with a TCP startup probe, because that placeholder does not serve `/api/health`. Terraform ignores later image and probe changes so it does not fight the deploy workflow.
 
 Pushes translate changed English content and UI strings. Manual runs default to `mode=changed` and require `base_ref`, a commit or tag before the English changes. An open translation PR may extend the range back to its merge-base, but never narrows the requested range; its locale edits are merged into the plan. Enable `dry_run` to inspect the plan without calling Vertex or opening a PR. Choose `mode=full` only for an intentional full retranslation. Actual translation runs also require the `APP_CLIENT_ID` variable and `APP_PRIVATE_KEY` secret for a GitHub App so the resulting PR runs the required checks; see the workflow for app permissions.
 
@@ -313,6 +326,11 @@ terraform output -raw gcp_project_id
 terraform output -raw gcp_workload_identity_provider
 terraform output -raw gcp_firestore_deploy_service_account
 terraform output -raw gcp_translate_service_account
+terraform output -raw gcp_backend_deploy_service_account
+terraform output -raw cloud_run_service_url
+terraform output -raw cloud_run_service_name
+terraform output -raw cloud_run_region
+terraform output -raw artifact_registry_repository_url
 ```
 
 The service account emails are the values in the table above either way. The translation email exists only after `infra/new-hanafuda` has been applied.
@@ -322,6 +340,8 @@ The repository is public. A plan comment includes the billing account id and the
 ### 12. Merge, then approve the apply
 
 Merging does not apply bootstrap. The apply workflow runs on `main` when `infra/` changes, waits for the `terraform` environment, and applies `infra/new-hanafuda`.
+
+Cloud Run needs that apply, and the bootstrap re-apply above, before the first backend deploy. If [Deploy backend](../.github/workflows/deploy-backend.yml) runs first, it fails because `hanafuda-api` does not exist yet. After the apply succeeds, dispatch **Deploy backend** from `main`, or merge another backend change.
 
 Until the plan variables exist, pull-request plans are skipped and the workflow says so. `terraform fmt` and `terraform validate` still run. After the variables exist, a failed plan fails the check.
 

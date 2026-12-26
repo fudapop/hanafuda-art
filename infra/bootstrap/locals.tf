@@ -43,22 +43,34 @@ locals {
     "firebase.googleapis.com",
     "firebaserules.googleapis.com",
     "firestore.googleapis.com",
+    # Plan reads Cloud Run and Artifact Registry before the managed stack
+    # enables those APIs. Apply of infra/new-hanafuda still enables them.
+    "run.googleapis.com",
+    "artifactregistry.googleapis.com",
   ])
 
   # Read what the CI-managed stack contains. This is not roles/viewer: that
   # role can read Firestore and Cloud Storage data.
+  # run.viewer can get Cloud Run services and their IAM policies.
+  # artifactregistry.reader can get repositories and their IAM policies.
   terraform_plan_roles = toset([
     "roles/browser",
     "roles/iam.securityReviewer",
     "roles/iam.serviceAccountViewer",
     "roles/serviceusage.serviceUsageConsumer",
     "roles/serviceusage.serviceUsageViewer",
+    "roles/run.viewer",
+    "roles/artifactregistry.reader",
   ])
 
   # projectIamAdmin can grant any project role, including owner. The managed
   # stack needs it to attach the Firestore deploy roles and roles/aiplatform.user.
   # serviceUsageAdmin lets that stack enable aiplatform.googleapis.com. It can
   # also disable APIs; the managed service sets disable_on_destroy to false.
+  # run.admin can create the Cloud Run service and grant roles/run.invoker.
+  # artifactregistry.admin can create the Docker repository and its IAM.
+  # iam.serviceAccountUser on the runtime account is granted in
+  # infra/new-hanafuda, not here: that account does not exist yet.
   # Neither role is roles/editor or roles/owner.
   terraform_apply_roles = toset([
     "roles/browser",
@@ -67,6 +79,8 @@ locals {
     "roles/resourcemanager.projectIamAdmin",
     "roles/serviceusage.serviceUsageAdmin",
     "roles/serviceusage.serviceUsageConsumer",
+    "roles/run.admin",
+    "roles/artifactregistry.admin",
   ])
 }
 

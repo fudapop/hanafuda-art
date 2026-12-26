@@ -4,9 +4,9 @@
 
 project_id = "new-hanafuda"
 
-# TODO: Same region as infra/bootstrap. Cloud Storage Always Free covers only
-# us-central1, us-east1, and us-west1. Leave empty until a region is chosen.
-region = ""
+# Cloud Run and Artifact Registry. Firestore is in us-west4.
+# An empty value is treated as us-west4.
+region = "us-west4"
 
 # Leave both empty to skip the budget. Set both to create it.
 # billing_account_id is the id from `gcloud billing accounts list`,
