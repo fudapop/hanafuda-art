@@ -17,7 +17,7 @@ terraform {
 
 provider "google" {
   project = var.project_id
-  region  = var.region != "" ? var.region : null
+  region  = local.region
 
   # Required for billing budgets when planning with user ADC. CI uses the
   # terraform-apply service account, which also needs serviceusage.services.use

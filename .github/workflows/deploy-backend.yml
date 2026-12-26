@@ -1,0 +1,274 @@
+name: Deploy backend
+
+# Builds packages/backend and deploys it to Cloud Run after CI has tested it.
+# Automatic runs start from CI on main. A maintainer can also dispatch this
+# workflow from main. Pull requests and forks never receive these credentials.
+# Workload Identity Federation accepts only tokens whose ref is refs/heads/main.
+#
+# Apply infra/bootstrap, then approve the terraform environment apply, before
+# the first deploy. The Cloud Run service has to exist first.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy-backend:
+    if: >-
+      github.repository == 'fudapop/hanafuda-art' &&
+      (
+        (
+          github.event_name == 'workflow_dispatch' &&
+          github.ref == 'refs/heads/main'
+        ) ||
+        (
+          github.event_name == 'workflow_run' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          github.event.workflow_run.head_repository.full_name == github.repository
+        )
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+      id-token: write
+    env:
+      PROJECT_ID: new-hanafuda
+      REGION: us-west4
+      SERVICE: hanafuda-api
+      REPOSITORY: hanafuda-backend
+      IMAGE_NAME: api
+    steps:
+      - name: Checkout the tested commit
+        if: github.event_name == 'workflow_run'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Checkout main
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Decide whether to deploy
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          GIT_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          paths='^(packages/backend/|packages/shared/|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.dockerignore|\.github/workflows/deploy-backend\.yml)'
+          head_sha="$(git rev-parse HEAD)"
+          if ! git merge-base --is-ancestor "$head_sha" origin/main; then
+            echo "Tested commit ${head_sha} is not on origin/main; refusing to deploy."
+            exit 1
+          fi
+
+          require_ci_success() {
+            local ci_json status conclusion
+            ci_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${head_sha}&branch=main&event=push&per_page=10")"
+            status="$(printf '%s' "$ci_json" | jq -r '.workflow_runs[0].status // empty')"
+            conclusion="$(printf '%s' "$ci_json" | jq -r '[.workflow_runs[] | select(.status == "completed")][0].conclusion // empty')"
+            if [ -z "$status" ]; then
+              echo "No CI run found for ${head_sha} on main; refusing to deploy."
+              exit 1
+            fi
+            if [ "$status" != "completed" ]; then
+              echo "CI for ${head_sha} is still ${status}; refusing to deploy."
+              exit 1
+            fi
+            if [ "$conclusion" != "success" ]; then
+              echo "CI for ${head_sha} concluded '${conclusion}'; refusing to deploy."
+              exit 1
+            fi
+          }
+
+          last_sha=""
+          ids="$(gh api "repos/${GITHUB_REPOSITORY}/deployments?environment=backend&per_page=20" --jq '.[].id')"
+          for id in $ids; do
+            state="$(gh api "repos/${GITHUB_REPOSITORY}/deployments/${id}/statuses" --jq '.[0].state // empty')"
+            if [ "$state" = "success" ]; then
+              last_sha="$(gh api "repos/${GITHUB_REPOSITORY}/deployments/${id}" --jq .sha)"
+              break
+            fi
+          done
+
+          if [ -n "$last_sha" ]; then
+            git cat-file -e "${last_sha}^{commit}" >/dev/null 2>&1 || git fetch --no-tags origin "$last_sha"
+            if [ "$head_sha" != "$last_sha" ] && git merge-base --is-ancestor "$head_sha" "$last_sha"; then
+              echo "Tested commit ${head_sha} is older than published ${last_sha}; not rolling back."
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if ! git merge-base --is-ancestor "$last_sha" "$head_sha"; then
+              echo "Published commit ${last_sha} is not an ancestor of ${head_sha}; refusing to deploy out of order."
+              exit 1
+            fi
+          fi
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$GIT_REF" != "refs/heads/main" ]; then
+              echo "Manual deploys must run from refs/heads/main, not ${GIT_REF}."
+              exit 1
+            fi
+            if [ "$head_sha" != "$(git rev-parse origin/main)" ]; then
+              echo "Manual deploys must publish the current origin/main commit."
+              exit 1
+            fi
+            require_ci_success
+            echo "Manual dispatch; deploying ${head_sha}."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" != "workflow_run" ]; then
+            echo "Unsupported event ${EVENT_NAME}; refusing to deploy."
+            exit 1
+          fi
+          if [ "${RUN_CONCLUSION}" != "success" ]; then
+            echo "CI run concluded '${RUN_CONCLUSION}'; refusing to deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -z "$last_sha" ]; then
+            echo "No successful backend deployment is recorded; deploying ${head_sha}."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git diff --name-only "$last_sha" HEAD | grep -Eq "$paths"; then
+            echo "Backend sources differ from ${last_sha}."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Backend sources match ${last_sha}; nothing to deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require Workload Identity settings
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.GCP_BACKEND_DEPLOY_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$WORKLOAD_IDENTITY_PROVIDER" ] || [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "Missing repository variables GCP_WORKLOAD_IDENTITY_PROVIDER and/or GCP_BACKEND_DEPLOY_SERVICE_ACCOUNT."
+            echo "Apply infra/bootstrap, approve the infra/new-hanafuda apply, then set the variables in infra/README.md."
+            exit 1
+          fi
+
+      - name: Authenticate to Google Cloud
+        if: steps.plan.outputs.deploy == 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          project_id: new-hanafuda
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_BACKEND_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        if: steps.plan.outputs.deploy == 'true'
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Require the Cloud Run service
+        if: steps.plan.outputs.deploy == 'true'
+        run: |
+          set -euo pipefail
+          if ! gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT_ID" >/dev/null; then
+            echo "Cloud Run service ${SERVICE} does not exist in ${REGION}."
+            echo "Approve the terraform environment apply on main, then re-run this workflow."
+            exit 1
+          fi
+
+      - name: Build and push the image
+        if: steps.plan.outputs.deploy == 'true'
+        id: image
+        run: |
+          set -euo pipefail
+          image="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${IMAGE_NAME}"
+          tag="$(git rev-parse HEAD)"
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build -f packages/backend/Dockerfile -t "${image}:${tag}" .
+          docker push "${image}:${tag}"
+          digest="$(gcloud artifacts docker images describe "${image}:${tag}" --format='value(image_summary.digest)')"
+          if [ -z "$digest" ]; then
+            echo "Could not resolve the pushed image digest."
+            exit 1
+          fi
+          echo "image=${image}@${digest}" >> "$GITHUB_OUTPUT"
+          echo "Pushed ${image}:${tag} (${digest})"
+
+      - name: Deploy the image to Cloud Run
+        if: steps.plan.outputs.deploy == 'true'
+        run: |
+          set -euo pipefail
+          gcloud run deploy "$SERVICE" \
+            --project="$PROJECT_ID" \
+            --region="$REGION" \
+            --image="${{ steps.image.outputs.image }}" \
+            --startup-probe=httpGet.path=/api/health,httpGet.port=8080,timeoutSeconds=3,periodSeconds=10,failureThreshold=6 \
+            --quiet
+          url="$(gcloud run services describe "$SERVICE" --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')"
+          echo "SERVICE_URL=${url}" >> "$GITHUB_ENV"
+          echo "Deployed ${{ steps.image.outputs.image }} to ${url}"
+
+      - name: Smoke check /api/health
+        if: steps.plan.outputs.deploy == 'true'
+        run: |
+          set -euo pipefail
+          url="${SERVICE_URL%/}/api/health"
+          for attempt in 1 2 3 4 5 6; do
+            if body="$(curl -fsS "$url")"; then
+              printf '%s\n' "$body"
+              printf '%s\n' "$body" | jq -e '.status == "ok"' >/dev/null
+              echo "Health check succeeded on attempt ${attempt}."
+              exit 0
+            fi
+            echo "Health check attempt ${attempt} failed; retrying."
+            sleep 5
+          done
+          echo "Health check failed for ${url}."
+          exit 1
+
+      - name: Record the published commit
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          published="$(git rev-parse HEAD)"
+          deployment_id="$(gh api "repos/${GITHUB_REPOSITORY}/deployments" \
+            --method POST \
+            --input - <<EOF | jq -r .id
+          {
+            "ref": "${published}",
+            "environment": "backend",
+            "auto_merge": false,
+            "required_contexts": [],
+            "description": "Cloud Run backend API",
+            "transient_environment": false,
+            "production_environment": true
+          }
+          EOF
+          )"
+          gh api "repos/${GITHUB_REPOSITORY}/deployments/${deployment_id}/statuses" \
+            --method POST \
+            -f state=success \
+            -f environment=backend \
+            -f description="Deployed Cloud Run backend API"
