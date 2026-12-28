@@ -257,6 +257,27 @@ describe('DELETE /api/leaderboard/me', () => {
     expect(store.entries.has(TEST_UID)).toBe(false)
     expect(store.bounds.get(TEST_UID)).toEqual({ win: 0, loss: 100, draw: 0, coins: 500 })
 
+    store.entries.set(TEST_UID, {
+      uid: TEST_UID,
+      username: 'Ada',
+      avatar: '/avatars/flat-crane.webp',
+      isGuest: false,
+      record: { win: 4, loss: 80, draw: 1, coins: 700 },
+      totalGames: 85,
+      winRate: (4 / 85) * 100,
+      hasGames: true,
+      meetsMinGames: true,
+      lastUpdated: new Date('2026-01-01T00:00:00Z'),
+    })
+    store.bounds.delete(TEST_UID)
+
+    const deletedLegacy = await app.request('/api/leaderboard/me', {
+      method: 'DELETE',
+      headers: apiHeaders(),
+    })
+    expect(deletedLegacy.status).toBe(204)
+    expect(store.bounds.get(TEST_UID)).toEqual({ win: 4, loss: 80, draw: 1, coins: 700 })
+
     const rewritten = await app.request('/api/leaderboard/me', {
       method: 'PUT',
       headers: jsonHeaders(),

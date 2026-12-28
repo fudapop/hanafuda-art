@@ -5,6 +5,20 @@
  * `leaderboard_bounds/{uid}` so derived fields, progression bounds, and
  * profile backfill stay consistent. The bounds document survives `DELETE`
  * so a player cannot erase losses by removing and republishing the public row.
+ * `DELETE` copies the current public record into bounds first, including rows
+ * that were written before this API existed.
+ *
+ * @example
+ * ```ts
+ * const store = getLeaderboardStore()
+ * await store.upsertMe(uid, {
+ *   username: 'Ada',
+ *   avatar: '/avatars/flat-crane.webp',
+ *   isGuest: false,
+ *   record: { win: 2, loss: 1, draw: 0, coins: 600 },
+ * })
+ * await store.deleteMe(uid)
+ * ```
  */
 
 import { Timestamp, type Firestore } from 'firebase-admin/firestore'
@@ -103,7 +117,20 @@ export function createFirestoreLeaderboardStore(db: Firestore): LeaderboardStore
     },
 
     async deleteMe(uid) {
-      await db.collection('leaderboard').doc(uid).delete()
+      const boardRef = db.collection('leaderboard').doc(uid)
+      const boundsRef = db.collection('leaderboard_bounds').doc(uid)
+
+      await db.runTransaction(async (tx) => {
+        const boardSnap = await tx.get(boardRef)
+        if (boardSnap.exists) {
+          tx.set(boundsRef, {
+            uid,
+            record: readStoredRecord(boardSnap.data()?.record),
+            lastUpdated: Timestamp.now(),
+          })
+        }
+        tx.delete(boardRef)
+      })
     },
   }
 }
@@ -160,6 +187,8 @@ export function createMemoryLeaderboardStore(): LeaderboardStore & {
       return entry
     },
     async deleteMe(uid) {
+      const existing = entries.get(uid)
+      if (existing) bounds.set(uid, existing.record)
       entries.delete(uid)
     },
   }

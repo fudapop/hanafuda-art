@@ -36,6 +36,7 @@ function createFakeFirestore(seed: { board?: DocData; profile?: DocData; bounds?
       fn: (tx: {
         get: (ref: { path: string }) => Promise<{ exists: boolean; data: () => DocData | undefined }>
         set: (ref: { path: string }, data: DocData) => void
+        delete: (ref: { path: string }) => void
       }) => Promise<T>,
     ) {
       return fn({
@@ -46,6 +47,10 @@ function createFakeFirestore(seed: { board?: DocData; profile?: DocData; bounds?
         set(ref, data) {
           docs.set(ref.path, data)
           writes.push({ path: ref.path, data })
+        },
+        delete(ref) {
+          docs.delete(ref.path)
+          deletes.push(ref.path)
         },
       })
     },
@@ -132,6 +137,39 @@ describe('createFirestoreLeaderboardStore', () => {
 
     expect(fake.deletes).toEqual(['leaderboard/user-123', 'leaderboard/user-123'])
     expect(fake.docs.has('leaderboard/user-123')).toBe(false)
+    expect(fake.docs.get('leaderboard_bounds/user-123')?.record).toEqual({
+      win: 1,
+      loss: 0,
+      draw: 0,
+      coins: 500,
+    })
+  })
+
+  it('snapshots a pre-existing public row into bounds before delete', async () => {
+    const fake = createFakeFirestore({
+      board: { record: { win: 0, loss: 100, draw: 0, coins: 500 } },
+      profile: { record: { win: 0, loss: 0, draw: 0, coins: 500 } },
+    })
+    const store = createFirestoreLeaderboardStore(fake.db as never)
+
+    await store.deleteMe('user-123')
+
+    expect(fake.docs.has('leaderboard/user-123')).toBe(false)
+    expect(fake.docs.get('leaderboard_bounds/user-123')?.record).toEqual({
+      win: 0,
+      loss: 100,
+      draw: 0,
+      coins: 500,
+    })
+
+    await expect(
+      store.upsertMe('user-123', {
+        username: 'Ada',
+        avatar: '/avatars/flat-crane.webp',
+        isGuest: false,
+        record: { win: 500, loss: 0, draw: 0, coins: 500 },
+      }),
+    ).rejects.toBeInstanceOf(RecordOutOfBoundsError)
   })
 
   it('rejects a rewrite after delete when the retained bounds still include losses', async () => {
