@@ -24,3 +24,31 @@ run "public_cloud_run_without_all_users" {
     error_message = "Browser clients reach the API on the default run.app URL, so ingress must stay open."
   }
 }
+
+run "runtime_sa_app_check_and_firestore" {
+  command = plan
+
+  assert {
+    condition = (
+      google_project_iam_member.backend_runtime["roles/firebaseappcheck.tokenVerifier"].role
+      == "roles/firebaseappcheck.tokenVerifier"
+    )
+    error_message = "The Cloud Run runtime service account must keep roles/firebaseappcheck.tokenVerifier."
+  }
+
+  assert {
+    condition = (
+      google_project_iam_member.backend_runtime["roles/datastore.user"].role
+      == "roles/datastore.user"
+    )
+    error_message = "The Cloud Run runtime service account must get roles/datastore.user for Firestore Admin SDK access."
+  }
+
+  assert {
+    condition = toset(keys(google_project_iam_member.backend_runtime)) == toset([
+      "roles/datastore.user",
+      "roles/firebaseappcheck.tokenVerifier",
+    ])
+    error_message = "hanafuda-api must receive only App Check token verification and Firestore user roles."
+  }
+}

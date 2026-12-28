@@ -52,8 +52,8 @@ resource "google_artifact_registry_repository" "backend" {
 }
 
 # Runtime identity. packages/backend verifies Firebase ID tokens with public
-# keys and App Check tokens with the Admin SDK. It does not read Firestore
-# yet, so this account does not get roles/datastore.user.
+# keys and App Check tokens with the Admin SDK. Leaderboard writes use the
+# Admin SDK, so this account also gets roles/datastore.user.
 resource "google_service_account" "backend_runtime" {
   project      = var.project_id
   account_id   = "hanafuda-api"

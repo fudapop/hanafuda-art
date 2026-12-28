@@ -5,6 +5,7 @@ const getApps = vi.fn(() => [] as unknown[])
 const applicationDefault = vi.fn(() => ({ type: 'adc' }))
 const verifyIdToken = vi.fn()
 const verifyToken = vi.fn()
+const firestore = { kind: 'firestore' }
 
 vi.mock('firebase-admin/app', () => ({
   initializeApp,
@@ -18,6 +19,10 @@ vi.mock('firebase-admin/auth', () => ({
 
 vi.mock('firebase-admin/app-check', () => ({
   getAppCheck: () => ({ verifyToken }),
+}))
+
+vi.mock('firebase-admin/firestore', () => ({
+  getFirestore: () => firestore,
 }))
 
 describe('Firebase Admin initialization', () => {
@@ -44,5 +49,13 @@ describe('Firebase Admin initialization', () => {
       credential: { type: 'adc' },
       projectId: 'new-hanafuda',
     })
+  })
+
+  it('returns a Firestore client bound to the same Admin app', async () => {
+    const { getFirebaseApp, getFirestore } = await import('../firebase.js')
+
+    getFirebaseApp('new-hanafuda')
+    expect(getFirestore('new-hanafuda')).toBe(firestore)
+    expect(initializeApp).toHaveBeenCalledTimes(1)
   })
 })
