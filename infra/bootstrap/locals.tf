@@ -67,7 +67,7 @@ locals {
   # stack needs it to attach the Firestore deploy roles and roles/aiplatform.user.
   # serviceUsageAdmin lets that stack enable aiplatform.googleapis.com. It can
   # also disable APIs; the managed service sets disable_on_destroy to false.
-  # run.admin can create the Cloud Run service and grant roles/run.invoker.
+  # run.admin can create the Cloud Run service and set invoker_iam_disabled.
   # artifactregistry.admin can create the Docker repository and its IAM.
   # iam.serviceAccountUser on the runtime account is granted in
   # infra/new-hanafuda, not here: that account does not exist yet.

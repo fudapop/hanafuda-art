@@ -307,6 +307,12 @@ jobs:
         if: steps.plan.outputs.deploy == 'true'
         run: |
           set -euo pipefail
+          # Terraform sets invoker_iam_disabled = true. Do not pass
+          # --allow-unauthenticated: that grants roles/run.invoker to
+          # allUsers and fails Domain Restricted Sharing. Do not pass
+          # --no-invoker-iam-check either: backend-deploy has
+          # roles/run.developer, which cannot change that setting.
+          # Omitting both flags leaves the Terraform value in place.
           gcloud run deploy "$SERVICE" \
             --project="$PROJECT_ID" \
             --region="$REGION" \

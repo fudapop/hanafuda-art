@@ -111,3 +111,7 @@ infra/bootstrap (Applied First by Human)
    - For all day-to-day infrastructure changes: adding application service accounts, configuring Cloud Storage asset buckets, Cloud CDN, Firestore rules deployers, billing budgets, Cloud Run, Artifact Registry, etc.
    - **Planned automatically on pull requests** via `.github/workflows/terraform-plan.yml`.
    - **Applied automatically on `main`** via `.github/workflows/terraform-apply.yml` after manual approval in the `terraform` GitHub Environment.
+3. **Cloud Run public access**:
+   - `hanafuda-api` is reachable on its default `*.run.app` URL with `invoker_iam_disabled = true`.
+   - The GCP organization enforces Domain Restricted Sharing (`constraints/iam.allowedPolicyMemberDomains`), which rejects `allUsers` IAM members. This stack does not grant `roles/run.invoker` to `allUsers`.
+   - `.github/workflows/deploy-backend.yml` updates the image only. It does not pass `--allow-unauthenticated` or `--no-invoker-iam-check`, so deploys leave the Terraform setting in place. `backend-deploy` has `roles/run.developer` and cannot change that setting.
