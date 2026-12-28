@@ -11,7 +11,7 @@ The infrastructure is split into two distinct tiers with separate lifecycles, st
 | Tier | Directory | State Location | Applied By | Primary Responsibility |
 | :--- | :--- | :--- | :--- | :--- |
 | **Foundation (Tier 0)** | [`infra/bootstrap`](../infra/bootstrap) | `gs://new-hanafuda-tfstate/bootstrap/` | Human operator (Andre) locally with personal credentials (`gcloud auth`) | State storage, Workload Identity Federation (WIF) pools/providers, root IAM, and CI/CD service accounts. |
-| **Application (Tier 1)** | [`infra/new-hanafuda`](../infra/new-hanafuda) | `gs://new-hanafuda-tfstate/new-hanafuda/` | Automated GitHub Actions CI/CD via keyless WIF | Application identities (`firestore-deploy`, `hanafuda-github-translate`), billing budget, Firestore/Firebase resources, and asset infrastructure. |
+| **Application (Tier 1)** | [`infra/new-hanafuda`](../infra/new-hanafuda) | `gs://new-hanafuda-tfstate/new-hanafuda/` | Automated GitHub Actions CI/CD via keyless WIF | Application identities (`firestore-deploy`, `hanafuda-github-translate`, `backend-deploy`, `hanafuda-api`), billing budget, Artifact Registry, Cloud Run, Firestore/Firebase resources, and asset infrastructure. |
 
 ---
 
@@ -46,6 +46,7 @@ flowchart TD
         I --> K["hanafuda-github-translate SA"]
         I --> L["Billing Budget & Alerts"]
         I --> M["Cloudflare R2 Assets & Custom Domain"]
+        I --> N["Cloud Run API, Artifact Registry, backend-deploy SA"]
     end
 ```
 
@@ -89,7 +90,8 @@ infra/bootstrap (Applied First by Human)
 ├── module.github_wif (Workload Identity Pool: "github")
 │   ├── REQUIRED BY: infra/new-hanafuda/locals.tf (local.workload_identity_provider)
 │   ├── REQUIRED BY: infra/new-hanafuda/firestore.tf (firestore_deploy_wif binding)
-│   └── REQUIRED BY: infra/new-hanafuda/translate.tf (translate_wif binding)
+│   ├── REQUIRED BY: infra/new-hanafuda/translate.tf (translate_wif binding)
+│   └── REQUIRED BY: infra/new-hanafuda/cloud_run.tf (backend_deploy_wif binding)
 │
 ├── module.github_wif_apply (Workload Identity Pool: "github-terraform-apply")
 │   └── REQUIRED BY: .github/workflows/terraform-apply.yml (CI authentication)
@@ -106,6 +108,6 @@ infra/bootstrap (Applied First by Human)
    - Only when enabling new core GCP APIs, modifying Workload Identity Federation provider conditions (e.g. branch or repository claims), or modifying the permissions granted to `terraform-plan` and `terraform-apply`.
    - **Applied only by an operator** using `gcloud auth application-default login` from a trusted local workstation.
 2. **When to touch `infra/new-hanafuda`**:
-   - For all day-to-day infrastructure changes: adding application service accounts, configuring Cloud Storage asset buckets, Cloud CDN, Firestore rules deployers, billing budgets, etc.
+   - For all day-to-day infrastructure changes: adding application service accounts, configuring Cloud Storage asset buckets, Cloud CDN, Firestore rules deployers, billing budgets, Cloud Run, Artifact Registry, etc.
    - **Planned automatically on pull requests** via `.github/workflows/terraform-plan.yml`.
    - **Applied automatically on `main`** via `.github/workflows/terraform-apply.yml` after manual approval in the `terraform` GitHub Environment.

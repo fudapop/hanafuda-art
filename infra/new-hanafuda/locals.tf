@@ -25,6 +25,28 @@ locals {
     "roles/datastore.indexAdmin",
     "roles/firebase.viewer",
   ])
+
+  # Empty TF_VAR_region used to mean "no regional resources yet". Cloud Run
+  # and Artifact Registry need a region, so empty still means us-west4.
+  region = trimspace(var.region) != "" ? trimspace(var.region) : "us-west4"
+
+  backend_services = toset([
+    "run.googleapis.com",
+    "artifactregistry.googleapis.com",
+    "firebaseappcheck.googleapis.com",
+  ])
+
+  # Same main-branch limit as Firestore deploy. A repository principal would
+  # let a pull request push an image and replace the Cloud Run revision.
+  backend_deploy_principal = "principalSet://iam.googleapis.com/projects/${data.google_project.current.number}/locations/global/workloadIdentityPools/${local.workload_identity_pool_id}/attribute.ref/refs/heads/main"
+
+  backend_runtime_roles = toset([
+    # App Check JWT verification uses public JWKS. This role is the
+    # least-privilege grant Firebase documents for a custom backend.
+    "roles/firebaseappcheck.tokenVerifier",
+  ])
+
+  terraform_apply_service_account = "terraform-apply@${var.project_id}.iam.gserviceaccount.com"
 }
 
 resource "terraform_data" "budget_inputs" {

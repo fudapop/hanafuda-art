@@ -7,13 +7,12 @@ variable "project_id" {
 variable "region" {
   type        = string
   description = <<-EOT
-    Default region for regional resources in this stack.
-    TODO: the region is not decided. The Cloud Storage Always Free tier covers
-    only us-central1, us-east1, and us-west1. Use the same region as the
-    bootstrap state bucket. Leave this empty until a region is chosen; nothing
-    in this stack is regional yet.
+    Region for Cloud Run and Artifact Registry. Defaults to us-west4, the
+    Firestore region. An empty TF_VAR_region is treated as us-west4 so older
+    GitHub variable values stay compatible. The bootstrap state bucket keeps
+    its own region.
   EOT
-  default     = ""
+  default     = "us-west4"
 }
 
 variable "billing_account_id" {
