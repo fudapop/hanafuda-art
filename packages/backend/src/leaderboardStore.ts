@@ -1,8 +1,10 @@
 /**
  * @fileoverview Firestore persistence for public leaderboard rows.
  *
- * Writes run in a transaction over `leaderboard/{uid}` and `users/u_{uid}` so
- * derived fields, progression bounds, and profile backfill stay consistent.
+ * Writes run in a transaction over `leaderboard/{uid}`, `users/u_{uid}`, and
+ * `leaderboard_bounds/{uid}` so derived fields, progression bounds, and
+ * profile backfill stay consistent. The bounds document survives `DELETE`
+ * so a player cannot erase losses by removing and republishing the public row.
  */
 
 import { Timestamp, type Firestore } from 'firebase-admin/firestore'
@@ -19,6 +21,12 @@ import {
   type UserProfileSnapshot,
 } from './leaderboard.js'
 
+/**
+ * Thrown when a submitted record jumps past the per-sync caps and does not
+ * match the private `users/u_{uid}` profile.
+ *
+ * Callers should map this to HTTP 409. It is not used for schema validation.
+ */
 export class RecordOutOfBoundsError extends Error {
   constructor() {
     super('record_out_of_bounds')
@@ -42,13 +50,19 @@ export function createFirestoreLeaderboardStore(db: Firestore): LeaderboardStore
     async upsertMe(uid, input) {
       const boardRef = db.collection('leaderboard').doc(uid)
       const userRef = db.collection('users').doc(`u_${uid}`)
+      const boundsRef = db.collection('leaderboard_bounds').doc(uid)
 
       return db.runTransaction(async (tx) => {
-        const [boardSnap, userSnap] = await Promise.all([tx.get(boardRef), tx.get(userRef)])
+        const [boardSnap, userSnap, boundsSnap] = await Promise.all([
+          tx.get(boardRef),
+          tx.get(userRef),
+          tx.get(boundsRef),
+        ])
         const existing = boardSnap.exists ? readStoredRecord(boardSnap.data()?.record) : null
+        const retained = boundsSnap.exists ? readStoredRecord(boundsSnap.data()?.record) : null
         const profile = userSnap.exists ? (userSnap.data() as UserProfileSnapshot) : null
         const profileRecord = publicRecordFromProfile(profile)
-        const baseline = progressionBaseline(existing, profileRecord)
+        const baseline = progressionBaseline(existing, retained, profileRecord)
 
         if (!isAllowedRecordProgression(input.record, baseline, profileRecord)) {
           throw new RecordOutOfBoundsError()
@@ -76,6 +90,11 @@ export function createFirestoreLeaderboardStore(db: Firestore): LeaderboardStore
           winRate: entry.winRate,
           hasGames: entry.hasGames,
           meetsMinGames: entry.meetsMinGames,
+          lastUpdated,
+        })
+        tx.set(boundsRef, {
+          uid,
+          record: entry.record,
           lastUpdated,
         })
 
@@ -107,17 +126,21 @@ export function getLeaderboardStore(projectId?: string): LeaderboardStore {
 export function createMemoryLeaderboardStore(): LeaderboardStore & {
   entries: Map<string, LeaderboardEntry>
   profiles: Map<string, UserProfileSnapshot>
+  bounds: Map<string, LeaderboardRecord>
 } {
   const entries = new Map<string, LeaderboardEntry>()
   const profiles = new Map<string, UserProfileSnapshot>()
+  const bounds = new Map<string, LeaderboardRecord>()
 
   return {
     entries,
     profiles,
+    bounds,
     async upsertMe(uid, input) {
       const existing = entries.get(uid)?.record ?? null
+      const retained = bounds.get(uid) ?? null
       const profileRecord = publicRecordFromProfile(profiles.get(uid) ?? null)
-      const baseline = progressionBaseline(existing, profileRecord)
+      const baseline = progressionBaseline(existing, retained, profileRecord)
       if (!isAllowedRecordProgression(input.record, baseline, profileRecord)) {
         throw new RecordOutOfBoundsError()
       }
@@ -133,6 +156,7 @@ export function createMemoryLeaderboardStore(): LeaderboardStore & {
         lastUpdated: new Date(),
       }
       entries.set(uid, entry)
+      bounds.set(uid, input.record)
       return entry
     },
     async deleteMe(uid) {

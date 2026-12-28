@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MAX_LEADERBOARD_BODY_BYTES } from '../leaderboard.js'
 import { createMemoryLeaderboardStore } from '../leaderboardStore.js'
 import { apiHeaders, createTestApp, TEST_ORIGIN, TEST_UID } from './helpers.js'
 
@@ -50,6 +51,19 @@ describe('PUT /api/leaderboard/me', () => {
 
     expect(response.status).toBe(400)
     expect(await response.json()).toEqual({ error: 'invalid_payload' })
+  })
+
+  it('rejects a body larger than the leaderboard cap', async () => {
+    const app = createTestApp()
+    const oversized = `${JSON.stringify(validBody)}${'x'.repeat(MAX_LEADERBOARD_BODY_BYTES)}`
+    const response = await app.request('/api/leaderboard/me', {
+      method: 'PUT',
+      headers: jsonHeaders({ 'Content-Length': String(oversized.length) }),
+      body: oversized,
+    })
+
+    expect(response.status).toBe(413)
+    expect(await response.json()).toEqual({ error: 'payload_too_large' })
   })
 
   it('saves derived fields from the token uid and ignores a body uid', async () => {
@@ -216,6 +230,43 @@ describe('DELETE /api/leaderboard/me', () => {
       headers: apiHeaders(),
     })
     expect(second.status).toBe(204)
+  })
+
+  it('keeps progression bounds after delete so losses cannot be erased', async () => {
+    const store = createMemoryLeaderboardStore()
+    store.profiles.set(TEST_UID, {
+      record: { win: 0, loss: 0, draw: 0, coins: 500 },
+    })
+    const app = createTestApp({ leaderboardStore: store })
+
+    const published = await app.request('/api/leaderboard/me', {
+      method: 'PUT',
+      headers: jsonHeaders(),
+      body: JSON.stringify({
+        ...validBody,
+        record: { win: 0, loss: 100, draw: 0, coins: 500 },
+      }),
+    })
+    expect(published.status).toBe(200)
+
+    const deleted = await app.request('/api/leaderboard/me', {
+      method: 'DELETE',
+      headers: apiHeaders(),
+    })
+    expect(deleted.status).toBe(204)
+    expect(store.entries.has(TEST_UID)).toBe(false)
+    expect(store.bounds.get(TEST_UID)).toEqual({ win: 0, loss: 100, draw: 0, coins: 500 })
+
+    const rewritten = await app.request('/api/leaderboard/me', {
+      method: 'PUT',
+      headers: jsonHeaders(),
+      body: JSON.stringify({
+        ...validBody,
+        record: { win: 500, loss: 0, draw: 0, coins: 500 },
+      }),
+    })
+    expect(rewritten.status).toBe(409)
+    expect(await rewritten.json()).toEqual({ error: 'record_out_of_bounds' })
   })
 })
 

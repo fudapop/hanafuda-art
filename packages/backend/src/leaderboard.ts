@@ -44,6 +44,12 @@ export const MAX_COIN_DECREASE_PER_SYNC = 250_000
 /** Hard ceiling so a payload cannot store non-practical Firestore numbers. */
 export const MAX_RECORD_VALUE = 1_000_000_000
 
+/**
+ * Maximum PUT body size. A valid payload is username (200) plus avatar (2048)
+ * plus a small record object, so 8 KiB leaves room for JSON overhead.
+ */
+export const MAX_LEADERBOARD_BODY_BYTES = 8_192
+
 export type LeaderboardRecord = {
   win: number
   loss: number
@@ -228,20 +234,25 @@ export function isAllowedRecordProgression(
 /**
  * Choose the baseline a bounded write is measured against.
  *
- * An existing public row wins. Otherwise the private profile is the baseline
- * so a first publish cannot invent a career the profile does not have, unless
- * the submitted record matches that profile. A player with neither document
- * starts from zeros (new accounts begin at 500 coins and 0 games).
+ * An existing public row wins. If that row was deleted, the last accepted
+ * record is kept separately so a delete-and-republish cannot erase losses.
+ * Otherwise the private profile is the baseline so a first publish cannot
+ * invent a career the profile does not have, unless the submitted record
+ * matches that profile. A player with neither document starts from zeros
+ * (new accounts begin at 500 coins and 0 games).
  *
  * @param existing - Current `leaderboard/{uid}` record
+ * @param retained - Last accepted record kept after `DELETE /me`
  * @param profileRecord - Public record derived from `users/u_{uid}`
  * @returns Baseline record
  */
 export function progressionBaseline(
   existing: LeaderboardRecord | null,
+  retained: LeaderboardRecord | null,
   profileRecord: LeaderboardRecord | null,
 ): LeaderboardRecord {
   if (existing) return existing
+  if (retained) return retained
   if (profileRecord) return profileRecord
   return { win: 0, loss: 0, draw: 0, coins: 0 }
 }

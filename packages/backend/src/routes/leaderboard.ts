@@ -6,7 +6,8 @@
  */
 
 import { Hono } from 'hono'
-import { parseLeaderboardWrite } from '../leaderboard.js'
+import type { Context } from 'hono'
+import { MAX_LEADERBOARD_BODY_BYTES, parseLeaderboardWrite } from '../leaderboard.js'
 import { RecordOutOfBoundsError, type LeaderboardStore } from '../leaderboardStore.js'
 import type { AppEnv } from '../types.js'
 
@@ -25,14 +26,12 @@ export function leaderboardRoutes(store: LeaderboardStore): Hono<AppEnv> {
       return c.json({ error: 'missing_authorization' }, 401)
     }
 
-    let body: unknown
-    try {
-      body = await c.req.json()
-    } catch {
-      return c.json({ error: 'invalid_json' }, 400)
+    const parsedBody = await readLimitedJson(c, MAX_LEADERBOARD_BODY_BYTES)
+    if (!parsedBody.ok) {
+      return c.json({ error: parsedBody.error }, parsedBody.status)
     }
 
-    const parsed = parseLeaderboardWrite(body)
+    const parsed = parseLeaderboardWrite(parsedBody.value)
     if (!parsed.ok) {
       return c.json({ error: parsed.error }, 400)
     }
@@ -65,6 +64,63 @@ export function leaderboardRoutes(store: LeaderboardStore): Hono<AppEnv> {
   })
 
   return routes
+}
+
+type LimitedJsonResult =
+  | { ok: true; value: unknown }
+  | { ok: false; error: 'payload_too_large' | 'invalid_json'; status: 413 | 400 }
+
+/**
+ * Reads a JSON body without buffering more than `maxBytes`.
+ *
+ * @param c - Hono request context
+ * @param maxBytes - Inclusive byte cap
+ * @returns Parsed JSON, or a 413/400 failure
+ */
+async function readLimitedJson(
+  c: Context<AppEnv>,
+  maxBytes: number,
+): Promise<LimitedJsonResult> {
+  const declared = c.req.header('content-length')
+  if (declared !== undefined) {
+    const length = Number(declared)
+    if (Number.isFinite(length) && length > maxBytes) {
+      return { ok: false, error: 'payload_too_large', status: 413 }
+    }
+  }
+
+  const stream = c.req.raw.body
+  if (!stream) {
+    return { ok: false, error: 'invalid_json', status: 400 }
+  }
+
+  const reader = stream.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel()
+      return { ok: false, error: 'payload_too_large', status: 413 }
+    }
+    chunks.push(value)
+  }
+
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) as unknown }
+  } catch {
+    return { ok: false, error: 'invalid_json', status: 400 }
+  }
 }
 
 function serializeEntry(entry: {

@@ -151,10 +151,12 @@ describe('isAllowedRecordProgression', () => {
     ).toBe(false)
   })
 
-  it('uses the public row, then the profile, then zeros as the baseline', () => {
+  it('uses the public row, then retained bounds, then the profile, then zeros', () => {
     const profile = { win: 3, loss: 1, draw: 0, coins: 800 }
-    expect(progressionBaseline(baseline, profile)).toEqual(baseline)
-    expect(progressionBaseline(null, profile)).toEqual(profile)
-    expect(progressionBaseline(null, null)).toEqual({ win: 0, loss: 0, draw: 0, coins: 0 })
+    const retained = { win: 1, loss: 100, draw: 0, coins: 500 }
+    expect(progressionBaseline(baseline, retained, profile)).toEqual(baseline)
+    expect(progressionBaseline(null, retained, profile)).toEqual(retained)
+    expect(progressionBaseline(null, null, profile)).toEqual(profile)
+    expect(progressionBaseline(null, null, null)).toEqual({ win: 0, loss: 0, draw: 0, coins: 0 })
   })
 })

@@ -4,10 +4,11 @@ import { createFirestoreLeaderboardStore, RecordOutOfBoundsError } from '../lead
 
 type DocData = Record<string, unknown>
 
-function createFakeFirestore(seed: { board?: DocData; profile?: DocData } = {}) {
+function createFakeFirestore(seed: { board?: DocData; profile?: DocData; bounds?: DocData } = {}) {
   const docs = new Map<string, DocData>()
   if (seed.board) docs.set('leaderboard/user-123', seed.board)
   if (seed.profile) docs.set('users/u_user-123', seed.profile)
+  if (seed.bounds) docs.set('leaderboard_bounds/user-123', seed.bounds)
 
   const writes: Array<{ path: string; data: DocData }> = []
   const deletes: string[] = []
@@ -71,7 +72,7 @@ describe('createFirestoreLeaderboardStore', () => {
       hasGames: true,
       meetsMinGames: false,
     })
-    expect(fake.writes).toHaveLength(1)
+    expect(fake.writes).toHaveLength(2)
     expect(fake.writes[0]?.path).toBe('leaderboard/user-123')
     expect(fake.writes[0]?.data).toMatchObject({
       uid: 'user-123',
@@ -83,6 +84,11 @@ describe('createFirestoreLeaderboardStore', () => {
       record: { win: 2, loss: 1, draw: 0, coins: 600 },
     })
     expect(fake.writes[0]?.data.lastUpdated).toBeInstanceOf(Timestamp)
+    expect(fake.writes[1]?.path).toBe('leaderboard_bounds/user-123')
+    expect(fake.writes[1]?.data).toMatchObject({
+      uid: 'user-123',
+      record: { win: 2, loss: 1, draw: 0, coins: 600 },
+    })
   })
 
   it('reads the private profile when deciding whether a jump is a backfill', async () => {
@@ -126,5 +132,37 @@ describe('createFirestoreLeaderboardStore', () => {
 
     expect(fake.deletes).toEqual(['leaderboard/user-123', 'leaderboard/user-123'])
     expect(fake.docs.has('leaderboard/user-123')).toBe(false)
+  })
+
+  it('rejects a rewrite after delete when the retained bounds still include losses', async () => {
+    const fake = createFakeFirestore({
+      profile: { record: { win: 0, loss: 0, draw: 0, coins: 500 } },
+    })
+    const store = createFirestoreLeaderboardStore(fake.db as never)
+
+    await store.upsertMe('user-123', {
+      username: 'Ada',
+      avatar: '/avatars/flat-crane.webp',
+      isGuest: false,
+      record: { win: 0, loss: 100, draw: 0, coins: 500 },
+    })
+    await store.deleteMe('user-123')
+
+    expect(fake.docs.has('leaderboard/user-123')).toBe(false)
+    expect(fake.docs.get('leaderboard_bounds/user-123')?.record).toEqual({
+      win: 0,
+      loss: 100,
+      draw: 0,
+      coins: 500,
+    })
+
+    await expect(
+      store.upsertMe('user-123', {
+        username: 'Ada',
+        avatar: '/avatars/flat-crane.webp',
+        isGuest: false,
+        record: { win: 500, loss: 0, draw: 0, coins: 500 },
+      }),
+    ).rejects.toBeInstanceOf(RecordOutOfBoundsError)
   })
 })
