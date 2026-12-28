@@ -103,7 +103,8 @@ resource "google_artifact_registry_repository_iam_member" "backend_deploy_writer
   member     = "serviceAccount:${google_service_account.backend_deploy.email}"
 }
 
-# developer can update the service. It cannot change the invoker IAM policy.
+# developer can update the service revision. It cannot change the invoker
+# IAM policy or invoker_iam_disabled. Terraform owns public access.
 resource "google_project_iam_member" "backend_deploy_run" {
   project = var.project_id
   role    = "roles/run.developer"
@@ -130,6 +131,11 @@ resource "google_cloud_run_v2_service" "backend" {
   location            = local.region
   ingress             = "INGRESS_TRAFFIC_ALL"
   deletion_protection = true
+  # Domain Restricted Sharing (constraints/iam.allowedPolicyMemberDomains)
+  # rejects allUsers IAM bindings. Disabling the invoker IAM check is the
+  # supported way to keep this service publicly reachable. Application
+  # auth on /api/v1/* is separate from this Cloud Run check.
+  invoker_iam_disabled = true
 
   template {
     service_account = google_service_account.backend_runtime.email
@@ -189,15 +195,4 @@ resource "google_cloud_run_v2_service" "backend" {
     google_project_iam_member.backend_runtime,
     google_service_account_iam_member.backend_runtime_terraform_apply,
   ]
-}
-
-# Browser clients call /api/health and the App Check / Auth protected
-# /api/v1/* routes on the default run.app URL. Invoker IAM is separate
-# from those application checks.
-resource "google_cloud_run_v2_service_iam_member" "backend_public" {
-  project  = var.project_id
-  location = google_cloud_run_v2_service.backend.location
-  name     = google_cloud_run_v2_service.backend.name
-  role     = "roles/run.invoker"
-  member   = "allUsers"
 }
