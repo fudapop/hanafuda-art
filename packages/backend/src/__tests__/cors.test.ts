@@ -19,6 +19,16 @@ describe('CORS', () => {
     expect(exposed).toContain('x-ratelimit-reset')
   })
 
+  it('allows the www.newhanafuda.art origin by default', async () => {
+    const app = createTestApp()
+    const response = await app.request('/api/health', {
+      headers: { Origin: 'https://www.newhanafuda.art' },
+    })
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('https://www.newhanafuda.art')
+  })
+
   it('allows the play.fudapop.com origin by default', async () => {
     const app = createTestApp()
     const response = await app.request('/api/health', {
@@ -85,5 +95,20 @@ describe('CORS', () => {
       expect(response.status).toBe(204)
       expect(response.headers.get('Access-Control-Allow-Methods')).toContain(method)
     }
+  })
+
+  it('answers leaderboard preflight for the www.newhanafuda.art origin', async () => {
+    const app = createTestApp()
+    const response = await app.request('/api/leaderboard/me', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://www.newhanafuda.art',
+        'Access-Control-Request-Method': 'PUT',
+        'Access-Control-Request-Headers': 'Authorization,Content-Type,X-Firebase-AppCheck',
+      },
+    })
+
+    expect(response.status).toBe(204)
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('https://www.newhanafuda.art')
   })
 })
