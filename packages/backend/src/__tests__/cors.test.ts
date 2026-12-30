@@ -68,4 +68,22 @@ describe('CORS', () => {
       'authorization',
     )
   })
+
+  it('answers preflight for PUT and DELETE', async () => {
+    const app = createTestApp()
+
+    for (const method of ['PUT', 'DELETE'] as const) {
+      const response = await app.request('/api/leaderboard/me', {
+        method: 'OPTIONS',
+        headers: {
+          Origin: TEST_ORIGIN,
+          'Access-Control-Request-Method': method,
+          'Access-Control-Request-Headers': 'Authorization,Content-Type,X-Firebase-AppCheck',
+        },
+      })
+
+      expect(response.status).toBe(204)
+      expect(response.headers.get('Access-Control-Allow-Methods')).toContain(method)
+    }
+  })
 })

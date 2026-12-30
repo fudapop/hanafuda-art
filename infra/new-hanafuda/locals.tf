@@ -44,6 +44,8 @@ locals {
     # App Check JWT verification uses public JWKS. This role is the
     # least-privilege grant Firebase documents for a custom backend.
     "roles/firebaseappcheck.tokenVerifier",
+    # Admin SDK reads and writes Firestore, starting with leaderboard/{uid}.
+    "roles/datastore.user",
   ])
 
   terraform_apply_service_account = "terraform-apply@${var.project_id}.iam.gserviceaccount.com"

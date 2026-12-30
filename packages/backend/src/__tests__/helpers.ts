@@ -1,6 +1,7 @@
 import type { DecodedIdToken } from 'firebase-admin/auth'
 import { createApp, type CreateAppOptions } from '../app.js'
 import { loadConfig, type AppConfig } from '../env.js'
+import { createMemoryLeaderboardStore } from '../leaderboardStore.js'
 import type { AppCheckClaims } from '../types.js'
 
 export const TEST_ORIGIN = 'https://newhanafuda.art'
@@ -61,6 +62,7 @@ export function createTestApp(options: CreateAppOptions = {}) {
     verifyIdToken,
     verifyAppCheckToken,
     rateLimitStore: options.rateLimitStore,
+    leaderboardStore: options.leaderboardStore ?? createMemoryLeaderboardStore(),
   })
 }
 
