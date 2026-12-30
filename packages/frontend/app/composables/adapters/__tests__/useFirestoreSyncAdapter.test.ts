@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const batch = vi.hoisted(() => {
-  const set = vi.fn()
-  const commit = vi.fn().mockResolvedValue(undefined)
-  return { set, commit }
-})
+const setDoc = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+const publishMyLeaderboard = vi.hoisted(() => vi.fn())
 
 vi.mock('firebase/firestore', () => ({
   deleteField: vi.fn(() => ({ sentinel: 'delete' })),
@@ -12,8 +9,12 @@ vi.mock('firebase/firestore', () => ({
   getDoc: vi.fn(),
   getFirestore: vi.fn(() => ({ name: 'test-db' })),
   onSnapshot: vi.fn(),
+  setDoc,
   Timestamp: { fromDate: (date: Date) => ({ toDate: () => date }) },
-  writeBatch: vi.fn(() => batch),
+}))
+
+vi.mock('~/utils/leaderboardApi', () => ({
+  publishMyLeaderboard,
 }))
 
 describe('useFirestoreSyncAdapter', () => {
@@ -21,9 +22,10 @@ describe('useFirestoreSyncAdapter', () => {
     'https://ymoriyakbittfgocvxbw.supabase.co/storage/v1/object/public/static/avatars/flat-crane.webp'
   const avatar = 'https://assets.fudapop.com/avatars/flat-crane.webp'
   beforeEach(() => {
-    batch.set.mockClear()
-    batch.commit.mockClear()
-    batch.commit.mockResolvedValue(undefined)
+    setDoc.mockReset()
+    setDoc.mockResolvedValue(undefined)
+    publishMyLeaderboard.mockReset()
+    publishMyLeaderboard.mockResolvedValue({ ok: true, status: 200 })
   })
 
   it('step 3: pull and subscription resolve saved avatars without writing or changing profile data', async () => {
@@ -46,12 +48,12 @@ describe('useFirestoreSyncAdapter', () => {
     const onValue = vi.mocked(onSnapshot).mock.calls.at(-1)![1] as (value: any) => Promise<void>
     await onValue(snapshot)
     expect(callback).toHaveBeenCalledExactlyOnceWith({ ...saved, avatar })
-    expect(batch.set).not.toHaveBeenCalled()
-    expect(batch.commit).not.toHaveBeenCalled()
+    expect(setDoc).not.toHaveBeenCalled()
+    expect(publishMyLeaderboard).not.toHaveBeenCalled()
     expect(saved.avatar).toBe(oldAvatar)
   })
 
-  it('step 3: one ordinary batch writes equal canonical private/public avatars with the original timestamp', async () => {
+  it('step 3: writes the canonical private avatar, then publishes the same public avatar', async () => {
     const { createDefaultProfile, sanitizeProfile } = await import('~/utils/profile')
     const { useFirestoreSyncAdapter } = await import('../useFirestoreSyncAdapter')
     const saved = {
@@ -62,18 +64,18 @@ describe('useFirestoreSyncAdapter', () => {
       avatar: oldAvatar,
     }
     expect(await useFirestoreSyncAdapter().push(saved)).toBe(true)
-    const privateData = batch.set.mock.calls[0]![1]
-    const publicData = batch.set.mock.calls[1]![1]
+    const privateData = setDoc.mock.calls[0]![1]
+    const publicEntry = publishMyLeaderboard.mock.calls[0]![0]
     expect(privateData.avatar).toBe(sanitizeProfile(saved).avatar)
-    expect(publicData.avatar).toBe(privateData.avatar)
+    expect(publicEntry.avatar).toBe(privateData.avatar)
     expect(privateData.avatar).toBe(avatar)
     expect(privateData.lastUpdated.toDate()).toEqual(saved.lastUpdated)
-    expect(publicData.lastUpdated.toDate()).toEqual(saved.lastUpdated)
+    expect(publicEntry.lastUpdated).toEqual(saved.lastUpdated)
     expect(privateData.record).toEqual(saved.record)
     expect(privateData.stats).toEqual(saved.stats)
     expect(privateData.designs).toEqual(saved.designs)
-    expect(batch.set).toHaveBeenCalledTimes(2)
-    expect(batch.commit).toHaveBeenCalledOnce()
+    expect(setDoc).toHaveBeenCalledOnce()
+    expect(publishMyLeaderboard).toHaveBeenCalledOnce()
     expect(saved.avatar).toBe(oldAvatar)
   })
 
@@ -102,7 +104,7 @@ describe('useFirestoreSyncAdapter', () => {
     expect(resolved.username).toBe('RemoteUser')
   })
 
-  it('commits the private profile and public leaderboard entry in one batch', async () => {
+  it('writes the private profile, then publishes the leaderboard through the API', async () => {
     const { createDefaultProfile } = await import('~/utils/profile')
     const { useFirestoreSyncAdapter } = await import('../useFirestoreSyncAdapter')
     const profile = await createDefaultProfile(
@@ -119,26 +121,61 @@ describe('useFirestoreSyncAdapter', () => {
     const success = await useFirestoreSyncAdapter().push(profile)
 
     expect(success).toBe(true)
-    expect(batch.commit).toHaveBeenCalledOnce()
-    expect(batch.set).toHaveBeenCalledTimes(2)
-    expect(batch.set.mock.calls[0]?.[0]).toEqual({ collection: 'users', id: 'u_user-1' })
-    expect(batch.set.mock.calls[0]?.[1]).toEqual(expect.objectContaining({ uid: 'user-1' }))
-    expect(batch.set.mock.calls[0]?.[2]).toEqual({ merge: true })
-    expect(batch.set.mock.calls[1]?.[0]).toEqual({ collection: 'leaderboard', id: 'user-1' })
-    expect(batch.set.mock.calls[1]?.[1]).toEqual(
+    expect(setDoc).toHaveBeenCalledOnce()
+    expect(setDoc.mock.calls[0]?.[0]).toEqual({ collection: 'users', id: 'u_user-1' })
+    expect(setDoc.mock.calls[0]?.[1]).toEqual(expect.objectContaining({ uid: 'user-1' }))
+    expect(setDoc.mock.calls[0]?.[2]).toEqual({ merge: true })
+    expect(publishMyLeaderboard).toHaveBeenCalledWith(
       expect.objectContaining({ uid: 'user-1', hasGames: true }),
     )
   })
 
-  it('returns false without committing when the batch fails', async () => {
+  it('returns false without publishing when the private profile write fails', async () => {
     const { createDefaultProfile } = await import('~/utils/profile')
     const { useFirestoreSyncAdapter } = await import('../useFirestoreSyncAdapter')
     const profile = await createDefaultProfile(
       { uid: 'user-1', email: 'local@test.com', username: 'LocalUser' },
       '/avatars/flat-crane.webp',
     )
-    batch.commit.mockRejectedValueOnce(new Error('offline'))
+    setDoc.mockRejectedValueOnce(new Error('offline'))
 
     await expect(useFirestoreSyncAdapter().push(profile)).resolves.toBe(false)
+    expect(publishMyLeaderboard).not.toHaveBeenCalled()
+  })
+
+  it('returns false when leaderboard publish fails in a retryable way', async () => {
+    const { createDefaultProfile } = await import('~/utils/profile')
+    const { useFirestoreSyncAdapter } = await import('../useFirestoreSyncAdapter')
+    const profile = await createDefaultProfile(
+      { uid: 'user-1', email: 'local@test.com', username: 'LocalUser' },
+      '/avatars/flat-crane.webp',
+    )
+    publishMyLeaderboard.mockResolvedValueOnce({
+      ok: false,
+      retryable: true,
+      status: 503,
+      error: 'internal_error',
+    })
+
+    await expect(useFirestoreSyncAdapter().push(profile)).resolves.toBe(false)
+    expect(setDoc).toHaveBeenCalledOnce()
+  })
+
+  it('does not retry a rejected leaderboard payload after the private profile is saved', async () => {
+    const { createDefaultProfile } = await import('~/utils/profile')
+    const { useFirestoreSyncAdapter } = await import('../useFirestoreSyncAdapter')
+    const profile = await createDefaultProfile(
+      { uid: 'user-1', email: 'local@test.com', username: 'LocalUser' },
+      '/avatars/flat-crane.webp',
+    )
+    publishMyLeaderboard.mockResolvedValueOnce({
+      ok: false,
+      retryable: false,
+      status: 409,
+      error: 'record_out_of_bounds',
+    })
+
+    await expect(useFirestoreSyncAdapter().push(profile)).resolves.toBe(true)
+    expect(setDoc).toHaveBeenCalledOnce()
   })
 })

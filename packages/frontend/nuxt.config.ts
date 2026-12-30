@@ -16,6 +16,8 @@ const tailwindVitePlugin = tailwindcss() as unknown as VitePlugin
 
 const pkg = JSON.parse(readFileSync(resolve('./package.json'), 'utf-8'))
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://newhanafuda.art'
+const apiBaseUrl =
+  process.env.NUXT_PUBLIC_API_BASE_URL || 'https://hanafuda-api-6hnqgriqpq-wn.a.run.app'
 const siteDomain = new URL(siteUrl).hostname
 
 const seoMeta = JSON.parse(
@@ -285,6 +287,7 @@ export default defineNuxtConfig({
       nodeEnv: process.env.NODE_ENV,
       version: pkg.version,
       siteUrl,
+      apiBaseUrl,
       saveIntegritySalt: process.env.NUXT_PUBLIC_SAVE_INTEGRITY_SALT,
     },
   },
