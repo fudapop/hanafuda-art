@@ -58,4 +58,14 @@ describe('GameDataStore', () => {
     expect(store.roundHistory.length).toBe(0)
     expect(JSON.parse(record)).toHaveLength(2)
   })
+
+  it('keeps the current game id on reset and replaces it only when generateGameId runs', () => {
+    const store = useGameDataStore()
+    const matchId = store.gameId
+    store.reset()
+    expect(store.gameId).toBe(matchId)
+    const nextId = store.generateGameId()
+    expect(nextId).not.toBe(matchId)
+    expect(store.gameId).toBe(nextId)
+  })
 })

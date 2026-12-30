@@ -307,6 +307,7 @@
 
 <script setup lang="ts">
 import { useConfigStore } from '~~/stores/configStore'
+import { useGameDataStore } from '~~/stores/gameDataStore'
 import NewMatchModal from '~/components/modal/NewMatchModal.vue'
 
 const emit = defineEmits(['start-game'])
@@ -654,6 +655,10 @@ const startNewSinglePlayerGame = async () => {
       saveData: null,
       mode: 'single',
     }
+
+    // Completed matches keep their id so the final save still hits the same
+    // document. A new single-player game (including Play Again) needs a fresh one.
+    useGameDataStore().generateGameId()
 
     emit('start-game')
   } finally {

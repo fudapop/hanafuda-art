@@ -24,6 +24,7 @@ import type { GameRules, InviteCode, MultiplayerGame } from '~~/types/profile'
 import { resolveAssetUrl } from '~/utils/assetUrls'
 import { useCardStore } from '~~/stores/cardStore'
 import { useConfigStore } from '~~/stores/configStore'
+import { useGameDataStore } from '~~/stores/gameDataStore'
 import { usePlayerStore } from '~~/stores/playerStore'
 
 export type OpponentPlayer = {
@@ -169,9 +170,12 @@ export const useMultiplayerMatch = (): MultiplayerMatchComposable => {
       throw new Error('Must be authenticated to create a multiplayer game')
     }
 
-    // 2. Initialize new game state
+    // 2. Initialize new game state. A completed match keeps its id until the
+    // next game starts, so later snapshots still write to the same document.
     const cardStore = useCardStore()
     const configStore = useConfigStore()
+    const gameDataStore = useGameDataStore()
+    gameDataStore.generateGameId()
     cardStore.reset()
 
     // 3. Serialize initial state
