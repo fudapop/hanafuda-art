@@ -1,14 +1,16 @@
+import { getAuth } from 'firebase/auth'
 import {
   deleteField,
   doc,
   getDoc,
   getFirestore,
   onSnapshot,
+  setDoc,
   Timestamp,
-  writeBatch,
 } from 'firebase/firestore'
 import type { SyncAdapter, PlayerProfile } from '~~/types/profile'
 import { buildLeaderboardEntry } from '~/utils/leaderboard'
+import { publishMyLeaderboard } from '~/utils/leaderboardApi'
 import { normalizeProfileAvatar, sanitizeFirestoreData } from '~/utils/profile'
 import { preserveLocalEmail } from '~/utils/sync'
 
@@ -16,8 +18,9 @@ import { preserveLocalEmail } from '~/utils/sync'
  * @fileoverview Firestore sync adapter for remote profile storage.
  *
  * Private data lives at `users/u_{uid}` and is readable only by that user.
- * A public `leaderboard/{uid}` snapshot is written in the same push so Rankings
- * and multiplayer can show a name, avatar, and record without reading email.
+ * After that write succeeds, the public ranking row is published through
+ * `PUT /api/leaderboard/me` so Rankings and multiplayer can show a name,
+ * avatar, and record without reading email. Leaderboard reads stay on Firestore.
  */
 export function useFirestoreSyncAdapter(): SyncAdapter {
   const db = getFirestore()
@@ -75,14 +78,29 @@ export function useFirestoreSyncAdapter(): SyncAdapter {
           firestoreData.isGuest = true
         }
 
-        // One batch: a failed commit leaves the private profile and public row unchanged.
-        const batch = writeBatch(db)
-        batch.set(doc(db, 'users', `u_${profile.uid}`), firestoreData, { merge: true })
-        batch.set(doc(db, 'leaderboard', profile.uid), {
-          ...entry,
-          lastUpdated: Timestamp.fromDate(entry.lastUpdated),
-        })
-        await batch.commit()
+        // Bind this push to the signed-in account before any remote write.
+        // The leaderboard API takes uid from the ID token, so a later account
+        // switch must not publish this profile under the new session.
+        if (getAuth().currentUser?.uid !== profile.uid) return false
+
+        // Write the private profile first. The leaderboard API accepts a jump
+        // that matches `users/u_{uid}`, which covers first publish and merges.
+        await setDoc(doc(db, 'users', `u_${profile.uid}`), firestoreData, { merge: true })
+
+        if (getAuth().currentUser?.uid !== profile.uid) return false
+
+        const published = await publishMyLeaderboard(entry)
+        if (published.ok) return true
+
+        if (published.retryable) {
+          console.warn('Leaderboard publish failed; will retry on the next sync:', published.error)
+          return false
+        }
+
+        // The server rejected this snapshot (invalid payload, CORS, or bounds).
+        // Local stats and the private profile stay saved. Retrying the same
+        // body would loop, so treat the profile push as complete.
+        console.warn('Leaderboard publish rejected:', published.status, published.error)
         return true
       } catch (error) {
         console.error('Firestore push error:', error)

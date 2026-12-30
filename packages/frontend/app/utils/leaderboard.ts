@@ -7,8 +7,8 @@
  * @example
  * ```ts
  * const entry = buildLeaderboardEntry(profile)
- * if (entry.hasGames) {
- *   await setDoc(doc(db, 'leaderboard', entry.uid), entry)
+ * if (entry) {
+ *   await publishMyLeaderboard(entry)
  * }
  * ```
  */
