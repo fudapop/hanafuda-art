@@ -7,6 +7,7 @@
 
 export const DEFAULT_ALLOWED_ORIGINS = [
   'https://newhanafuda.art',
+  'https://www.newhanafuda.art',
   'https://play.fudapop.com',
   'http://localhost:8888',
   'http://127.0.0.1:8888',

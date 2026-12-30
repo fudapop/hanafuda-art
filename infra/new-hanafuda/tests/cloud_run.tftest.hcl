@@ -52,3 +52,41 @@ run "runtime_sa_app_check_and_firestore" {
     error_message = "hanafuda-api must receive only App Check token verification and Firestore user roles."
   }
 }
+
+run "cloud_run_cors_allowed_origins" {
+  command = plan
+
+  assert {
+    condition = length([
+      for env in google_cloud_run_v2_service.backend.template[0].containers[0].env : env
+      if env.name == "CORS_ALLOWED_ORIGINS"
+    ]) == 1
+    error_message = "hanafuda-api must set CORS_ALLOWED_ORIGINS so the browser allowlist is explicit."
+  }
+
+  assert {
+    condition = toset(split(",", one([
+      for env in google_cloud_run_v2_service.backend.template[0].containers[0].env : env.value
+      if env.name == "CORS_ALLOWED_ORIGINS"
+      ]))) == toset([
+      "https://newhanafuda.art",
+      "https://www.newhanafuda.art",
+      "https://play.fudapop.com",
+      "http://localhost:8888",
+      "http://127.0.0.1:8888",
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+    ])
+    error_message = "CORS_ALLOWED_ORIGINS must keep the existing origins and add https://www.newhanafuda.art."
+  }
+
+  assert {
+    condition = alltrue([
+      for origin in split(",", one([
+        for env in google_cloud_run_v2_service.backend.template[0].containers[0].env : env.value
+        if env.name == "CORS_ALLOWED_ORIGINS"
+      ])) : origin != "*" && !endswith(origin, ".pages.dev") && !strcontains(origin, "*")
+    ])
+    error_message = "CORS_ALLOWED_ORIGINS must list exact origins, with no wildcards or *.pages.dev previews."
+  }
+}

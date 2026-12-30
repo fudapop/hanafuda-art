@@ -159,6 +159,11 @@ resource "google_cloud_run_v2_service" "backend" {
         value = "production"
       }
 
+      env {
+        name  = "CORS_ALLOWED_ORIGINS"
+        value = join(",", local.cors_allowed_origins)
+      }
+
       resources {
         cpu_idle = true
         limits = {

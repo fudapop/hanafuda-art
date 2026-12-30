@@ -115,3 +115,4 @@ infra/bootstrap (Applied First by Human)
    - `hanafuda-api` is reachable on its default `*.run.app` URL with `invoker_iam_disabled = true`.
    - The GCP organization enforces Domain Restricted Sharing (`constraints/iam.allowedPolicyMemberDomains`), which rejects `allUsers` IAM members. This stack does not grant `roles/run.invoker` to `allUsers`.
    - `.github/workflows/deploy-backend.yml` updates the image only. It does not pass `--allow-unauthenticated` or `--no-invoker-iam-check`, so deploys leave the Terraform setting in place. `backend-deploy` has `roles/run.developer` and cannot change that setting.
+   - Browser calls are limited by `CORS_ALLOWED_ORIGINS` on `hanafuda-api`. Allowed origins are `https://newhanafuda.art`, `https://www.newhanafuda.art`, `https://play.fudapop.com`, and local frontend ports 3000 and 8888. Preview hosts and wildcards stay off the list.

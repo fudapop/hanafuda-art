@@ -49,6 +49,20 @@ locals {
   ])
 
   terraform_apply_service_account = "terraform-apply@${var.project_id}.iam.gserviceaccount.com"
+
+  # Keep in sync with DEFAULT_ALLOWED_ORIGINS in packages/backend/src/env.ts.
+  # Production currently falls back to those defaults when CORS_ALLOWED_ORIGINS
+  # is unset. Setting the env var on Cloud Run makes the allowlist explicit.
+  # Exact origins only: no wildcards and no *.pages.dev preview hosts.
+  cors_allowed_origins = [
+    "https://newhanafuda.art",
+    "https://www.newhanafuda.art",
+    "https://play.fudapop.com",
+    "http://localhost:8888",
+    "http://127.0.0.1:8888",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ]
 }
 
 resource "terraform_data" "budget_inputs" {
