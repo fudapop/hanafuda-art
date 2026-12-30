@@ -47,6 +47,8 @@ describe('usePresence', () => {
   })
 
   afterEach(async () => {
+    rtdb.onDisconnectCancel.mockReset()
+    rtdb.onDisconnectCancel.mockResolvedValue(undefined)
     const { usePresence } = await import('../usePresence')
     await usePresence().cleanup()
   })
@@ -105,5 +107,38 @@ describe('usePresence', () => {
       }),
     )
     expect(rtdb.unsubscribers.every((unsubscribe) => unsubscribe.mock.calls.length > 0)).toBe(true)
+  })
+
+  it('does not let a late cleanup tear down a newer presence session', async () => {
+    let releaseCancel: (() => void) | undefined
+    rtdb.onDisconnectCancel.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          releaseCancel = resolve
+        }),
+    )
+
+    const presence = (await import('../usePresence')).usePresence()
+    await presence.initializePresence('game-1')
+
+    const cleanupPromise = presence.cleanup()
+    await vi.waitFor(() => {
+      expect(releaseCancel).toBeTypeOf('function')
+    })
+
+    const initPromise = presence.initializePresence('game-2')
+    releaseCancel!()
+    await cleanupPromise
+    await initPromise
+
+    rtdb.update.mockClear()
+    await presence.setMyStatus('playing')
+    expect(rtdb.update).toHaveBeenCalledWith(
+      { path: 'presence/user-1' },
+      expect.objectContaining({
+        state: 'playing',
+        currentGameId: 'game-2',
+      }),
+    )
   })
 })

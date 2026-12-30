@@ -93,6 +93,8 @@ export type PresenceComposable = {
 let rtdb: Database | null = null
 let currentGameId: string | null = null
 let presenceActive = false
+let sessionGeneration = 0
+let pendingCleanup: Promise<void> | null = null
 let connectedUnsubscribe: Unsubscribe | null = null
 let opponentUnsubscribe: Unsubscribe | null = null
 let keepaliveUnsubscribe: Unsubscribe | null = null
@@ -174,8 +176,14 @@ export const usePresence = (): PresenceComposable => {
       return
     }
 
+    // Finish any in-flight cleanup before publishing a replacement session.
+    if (pendingCleanup) {
+      await pendingCleanup
+    }
+
     // Replace any previous session listeners without writing a stray offline row.
     stopPresenceListeners()
+    sessionGeneration += 1
     presenceActive = true
     currentGameId = gameId
     const db = initRTDB()
@@ -333,37 +341,56 @@ export const usePresence = (): PresenceComposable => {
    * Cleanup presence tracking
    */
   const cleanup = async (): Promise<void> => {
-    const uid = currentProfile.value?.uid
-    const shouldWriteOffline = presenceActive
-    presenceActive = false
-
-    // Only multiplayer sessions write presence. A signed-in player leaving a
-    // single-player game must not create a stray RTDB row.
-    const db = uid && shouldWriteOffline ? initRTDB() : null
-    if (uid && db) {
-      const userStatusRef = dbRef(db, `presence/${uid}`)
-      try {
-        await onDisconnect(userStatusRef).cancel()
-        await update(userStatusRef, {
-          state: 'offline',
-          lastSeen: serverTimestamp(),
-          currentGameId: null,
-        })
-      } catch (error) {
-        console.error('[Presence] Failed to mark offline:', error)
-      }
+    if (pendingCleanup) {
+      await pendingCleanup
+      return
     }
 
-    stopPresenceListeners()
+    const uid = currentProfile.value?.uid
+    const shouldWriteOffline = presenceActive
+    const cleanupGeneration = sessionGeneration
+    presenceActive = false
 
-    // Reset state
-    currentGameId = null
-    opponentPresence.value = {
-      uid: '',
-      state: 'unknown',
-      lastSeen: null,
-      currentGameId: null,
-      message: null,
+    pendingCleanup = (async () => {
+      // Only multiplayer sessions write presence. A signed-in player leaving a
+      // single-player game must not create a stray RTDB row.
+      const db = uid && shouldWriteOffline ? initRTDB() : null
+      if (uid && db) {
+        const userStatusRef = dbRef(db, `presence/${uid}`)
+        try {
+          await onDisconnect(userStatusRef).cancel()
+          await update(userStatusRef, {
+            state: 'offline',
+            lastSeen: serverTimestamp(),
+            currentGameId: null,
+          })
+        } catch (error) {
+          console.error('[Presence] Failed to mark offline:', error)
+        }
+      }
+
+      // A newer session may have started after this cleanup finished waiting.
+      // Leave that session's listeners and game id alone.
+      if (sessionGeneration !== cleanupGeneration) {
+        return
+      }
+
+      stopPresenceListeners()
+
+      currentGameId = null
+      opponentPresence.value = {
+        uid: '',
+        state: 'unknown',
+        lastSeen: null,
+        currentGameId: null,
+        message: null,
+      }
+    })()
+
+    try {
+      await pendingCleanup
+    } finally {
+      pendingCleanup = null
     }
   }
 
