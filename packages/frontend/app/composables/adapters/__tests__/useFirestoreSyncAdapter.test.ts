@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const setDoc = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 const publishMyLeaderboard = vi.hoisted(() => vi.fn())
+const authState = vi.hoisted(() => ({ uid: 'user-1' as string | null }))
 
 vi.mock('firebase/firestore', () => ({
   deleteField: vi.fn(() => ({ sentinel: 'delete' })),
@@ -17,11 +18,18 @@ vi.mock('~/utils/leaderboardApi', () => ({
   publishMyLeaderboard,
 }))
 
+vi.mock('firebase/auth', () => ({
+  getAuth: vi.fn(() => ({
+    currentUser: authState.uid ? { uid: authState.uid } : null,
+  })),
+}))
+
 describe('useFirestoreSyncAdapter', () => {
   const oldAvatar =
     'https://ymoriyakbittfgocvxbw.supabase.co/storage/v1/object/public/static/avatars/flat-crane.webp'
   const avatar = 'https://assets.fudapop.com/avatars/flat-crane.webp'
   beforeEach(() => {
+    authState.uid = 'user-1'
     setDoc.mockReset()
     setDoc.mockResolvedValue(undefined)
     publishMyLeaderboard.mockReset()
@@ -63,6 +71,7 @@ describe('useFirestoreSyncAdapter', () => {
       )),
       avatar: oldAvatar,
     }
+    authState.uid = saved.uid
     expect(await useFirestoreSyncAdapter().push(saved)).toBe(true)
     const privateData = setDoc.mock.calls[0]![1]
     const publicEntry = publishMyLeaderboard.mock.calls[0]![0]
@@ -159,6 +168,36 @@ describe('useFirestoreSyncAdapter', () => {
 
     await expect(useFirestoreSyncAdapter().push(profile)).resolves.toBe(false)
     expect(setDoc).toHaveBeenCalledOnce()
+  })
+
+  it('does not publish when the signed-in account changed during the private write', async () => {
+    const { createDefaultProfile } = await import('~/utils/profile')
+    const { useFirestoreSyncAdapter } = await import('../useFirestoreSyncAdapter')
+    const profile = await createDefaultProfile(
+      { uid: 'user-1', email: 'local@test.com', username: 'LocalUser' },
+      '/avatars/flat-crane.webp',
+    )
+    setDoc.mockImplementationOnce(async () => {
+      authState.uid = 'user-2'
+    })
+
+    await expect(useFirestoreSyncAdapter().push(profile)).resolves.toBe(false)
+    expect(setDoc).toHaveBeenCalledOnce()
+    expect(publishMyLeaderboard).not.toHaveBeenCalled()
+  })
+
+  it('does not write when the signed-in account does not match the profile', async () => {
+    const { createDefaultProfile } = await import('~/utils/profile')
+    const { useFirestoreSyncAdapter } = await import('../useFirestoreSyncAdapter')
+    const profile = await createDefaultProfile(
+      { uid: 'user-1', email: 'local@test.com', username: 'LocalUser' },
+      '/avatars/flat-crane.webp',
+    )
+    authState.uid = 'user-2'
+
+    await expect(useFirestoreSyncAdapter().push(profile)).resolves.toBe(false)
+    expect(setDoc).not.toHaveBeenCalled()
+    expect(publishMyLeaderboard).not.toHaveBeenCalled()
   })
 
   it('does not retry a rejected leaderboard payload after the private profile is saved', async () => {

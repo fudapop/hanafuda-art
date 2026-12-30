@@ -25,6 +25,8 @@ export const DEFAULT_API_BASE_URL = 'https://hanafuda-api-6hnqgriqpq-wn.a.run.ap
 export type ApiRequestInit = RequestInit & {
   /** Override the configured API origin. Tests pass this explicitly. */
   baseUrl?: string
+  /** Require the signed-in Firebase user to match this uid before sending tokens. */
+  expectedUid?: string
 }
 
 /**
@@ -56,14 +58,16 @@ export function getApiBaseUrl(): string {
 /**
  * Build the Firebase ID token and App Check headers required by protected API routes.
  *
+ * @param expectedUid - When set, refuse to issue headers for a different signed-in user
  * @returns Headers including `Authorization` and `X-Firebase-AppCheck`
- * @throws If there is no signed-in user or either token cannot be issued
+ * @throws If there is no signed-in user, the uid does not match, or either token cannot be issued
  */
-export async function getApiAuthHeaders(): Promise<Record<string, string>> {
+export async function getApiAuthHeaders(expectedUid?: string): Promise<Record<string, string>> {
   const user = getAuth().currentUser
   if (!user) {
     throw new Error('missing_auth_user')
   }
+  assertExpectedUid(user.uid, expectedUid)
 
   const idToken = await user.getIdToken()
   if (!idToken) {
@@ -80,9 +84,21 @@ export async function getApiAuthHeaders(): Promise<Record<string, string>> {
     throw new Error('missing_app_check_token')
   }
 
+  // Token fetches are async, so the signed-in account may have changed.
+  assertExpectedUid(getAuth().currentUser?.uid, expectedUid)
+  if (getAuth().currentUser?.uid !== user.uid) {
+    throw new Error('auth_user_mismatch')
+  }
+
   return {
     Authorization: `Bearer ${idToken}`,
     'X-Firebase-AppCheck': appCheckToken.token,
+  }
+}
+
+function assertExpectedUid(actualUid: string | undefined, expectedUid: string | undefined): void {
+  if (expectedUid && actualUid !== expectedUid) {
+    throw new Error('auth_user_mismatch')
   }
 }
 
@@ -95,9 +111,9 @@ export async function getApiAuthHeaders(): Promise<Record<string, string>> {
  * @throws If the caller is offline, tokens cannot be issued, or the network request fails
  */
 export async function apiFetch(path: string, init: ApiRequestInit = {}): Promise<Response> {
-  const { baseUrl, headers, ...rest } = init
+  const { baseUrl, expectedUid, headers, ...rest } = init
   const origin = resolveApiBaseUrl(baseUrl ?? getApiBaseUrl())
-  const authHeaders = await getApiAuthHeaders()
+  const authHeaders = await getApiAuthHeaders(expectedUid)
   const merged = new Headers(headers)
   for (const [key, value] of Object.entries(authHeaders)) {
     merged.set(key, value)

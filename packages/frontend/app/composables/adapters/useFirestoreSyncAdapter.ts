@@ -1,3 +1,4 @@
+import { getAuth } from 'firebase/auth'
 import {
   deleteField,
   doc,
@@ -77,9 +78,16 @@ export function useFirestoreSyncAdapter(): SyncAdapter {
           firestoreData.isGuest = true
         }
 
+        // Bind this push to the signed-in account before any remote write.
+        // The leaderboard API takes uid from the ID token, so a later account
+        // switch must not publish this profile under the new session.
+        if (getAuth().currentUser?.uid !== profile.uid) return false
+
         // Write the private profile first. The leaderboard API accepts a jump
         // that matches `users/u_{uid}`, which covers first publish and merges.
         await setDoc(doc(db, 'users', `u_${profile.uid}`), firestoreData, { merge: true })
+
+        if (getAuth().currentUser?.uid !== profile.uid) return false
 
         const published = await publishMyLeaderboard(entry)
         if (published.ok) return true

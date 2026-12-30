@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_API_BASE_URL, apiFetch, getApiAuthHeaders, resolveApiBaseUrl } from '../apiClient'
 
 const getIdToken = vi.fn()
-const currentUser = { getIdToken }
+const currentUser = { uid: 'user-1', getIdToken }
 
 vi.mock('firebase/auth', () => ({
   getAuth: vi.fn(() => ({ currentUser })),
@@ -57,6 +57,22 @@ describe('getApiAuthHeaders', () => {
     vi.mocked(useAppCheck).mockReturnValueOnce(undefined as any)
 
     await expect(getApiAuthHeaders()).rejects.toThrow('missing_app_check')
+  })
+
+  it('throws when the signed-in account does not match the expected uid', async () => {
+    await expect(getApiAuthHeaders('other-user')).rejects.toThrow('auth_user_mismatch')
+  })
+
+  it('throws when the signed-in account changes while tokens are issued', async () => {
+    const { getAuth } = await import('firebase/auth')
+    const { getToken } = await import('firebase/app-check')
+    vi.mocked(getToken).mockImplementationOnce(async () => {
+      vi.mocked(getAuth).mockReturnValue({ currentUser: { uid: 'user-2', getIdToken } } as any)
+      return { token: 'app-check-token' } as any
+    })
+
+    await expect(getApiAuthHeaders('user-1')).rejects.toThrow('auth_user_mismatch')
+    vi.mocked(getAuth).mockReturnValue({ currentUser } as any)
   })
 })
 

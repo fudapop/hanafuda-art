@@ -57,6 +57,7 @@ describe('publishMyLeaderboard', () => {
       '/api/leaderboard/me',
       expect.objectContaining({
         method: 'PUT',
+        expectedUid: 'user-1',
         body: JSON.stringify(toLeaderboardWritePayload(entry)),
       }),
     )

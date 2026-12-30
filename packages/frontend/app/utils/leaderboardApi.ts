@@ -77,6 +77,7 @@ export async function publishMyLeaderboard(
     const response = await apiFetch('/api/leaderboard/me', {
       ...init,
       method: 'PUT',
+      expectedUid: entry.uid,
       headers: {
         'Content-Type': 'application/json',
         ...headersToObject(init.headers),
