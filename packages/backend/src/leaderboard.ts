@@ -1,9 +1,8 @@
 /**
  * @fileoverview Public leaderboard document shape, validation, and write bounds.
  *
- * Field names and derived values match `packages/frontend/app/utils/leaderboard.ts`
- * and the `match /leaderboard/{userId}` block in `firestore.rules`. Clients may
- * send `username`, `avatar`, optional `isGuest`, and `record`. The server always
+ * Field names and derived values match `packages/frontend/app/utils/leaderboard.ts`.
+ * Clients send `username`, `avatar`, optional `isGuest`, and `record`. The server always
  * recomputes `totalGames`, `winRate`, `hasGames`, and `meetsMinGames`.
  */
 

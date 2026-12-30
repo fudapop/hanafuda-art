@@ -1,5 +1,6 @@
 /**
- * Firestore rules for private user profiles and the public leaderboard.
+ * Firestore rules for private user profiles, the public leaderboard, and
+ * server-only leaderboard bounds.
  *
  * Run from packages/frontend (the emulator is required):
  *   pnpm test:rules
@@ -24,6 +25,7 @@ import {
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { fetchLeaderboardPage, fetchLeaderboardRank } from './app/utils/leaderboardQuery'
@@ -109,19 +111,25 @@ describe('users documents', () => {
     await assertFails(setDoc(doc(alice, 'users', 'u_alice'), { uid: 'bob', username: 'Ada' }))
     await assertSucceeds(setDoc(doc(alice, 'users', 'u_alice'), { uid: 'alice', username: 'Ada' }))
     await assertFails(setDoc(doc(alice, 'users', 'u_alice'), { uid: 'bob' }, { merge: true }))
-
-    await assertFails(setDoc(doc(alice, 'leaderboard', 'alice'), validEntry('bob')))
-    await assertSucceeds(setDoc(doc(alice, 'leaderboard', 'alice'), validEntry('alice')))
   })
 })
 
 describe('leaderboard documents', () => {
-  it('lets the owner publish public fields and lets anyone read them', async () => {
+  it('lets anyone read public fields and rejects every client write', async () => {
     const alice = testEnv.authenticatedContext('alice').firestore()
+    const bob = testEnv.authenticatedContext('bob').firestore()
     const anon = testEnv.unauthenticatedContext().firestore()
 
-    await assertSucceeds(setDoc(doc(alice, 'leaderboard', 'alice'), validEntry('alice')))
-    await assertSucceeds(
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), 'leaderboard', 'alice'), validEntry('alice'))
+    })
+
+    await assertSucceeds(getDoc(doc(anon, 'leaderboard', 'alice')))
+    await assertSucceeds(getDoc(doc(alice, 'leaderboard', 'alice')))
+    await assertSucceeds(getDocs(collection(anon, 'leaderboard')))
+
+    await assertFails(setDoc(doc(alice, 'leaderboard', 'alice'), validEntry('alice')))
+    await assertFails(
       setDoc(
         doc(alice, 'leaderboard', 'alice'),
         validEntry('alice', {
@@ -133,25 +141,45 @@ describe('leaderboard documents', () => {
         }),
       ),
     )
-    await assertSucceeds(getDoc(doc(anon, 'leaderboard', 'alice')))
-
+    await assertFails(
+      updateDoc(doc(alice, 'leaderboard', 'alice'), {
+        username: 'Ada Updated',
+      }),
+    )
     await assertFails(
       setDoc(doc(alice, 'leaderboard', 'alice'), {
         ...validEntry('alice'),
         email: 'ada@example.com',
       }),
     )
-    await assertFails(
-      setDoc(doc(alice, 'leaderboard', 'alice'), {
-        ...validEntry('alice'),
-        settings: { sound: true },
-      }),
-    )
     await assertFails(setDoc(doc(alice, 'leaderboard', 'alice'), validEntry('bob')))
     await assertFails(setDoc(doc(alice, 'leaderboard', 'bob'), validEntry('bob')))
+    await assertFails(setDoc(doc(bob, 'leaderboard', 'alice'), validEntry('alice')))
     await assertFails(setDoc(doc(anon, 'leaderboard', 'alice'), validEntry('alice')))
+    await assertFails(deleteDoc(doc(alice, 'leaderboard', 'alice')))
     await assertFails(deleteDoc(doc(alice, 'leaderboard', 'bob')))
-    await assertSucceeds(deleteDoc(doc(alice, 'leaderboard', 'alice')))
+    await assertFails(deleteDoc(doc(anon, 'leaderboard', 'alice')))
+  })
+
+  it('rejects a batched private profile and leaderboard write without saving either document', async () => {
+    const alice = testEnv.authenticatedContext('alice').firestore()
+    const batch = writeBatch(alice)
+
+    batch.set(doc(alice, 'users', 'u_alice'), { uid: 'alice', username: 'Ada' })
+    batch.set(doc(alice, 'leaderboard', 'alice'), validEntry('alice'))
+    await assertFails(batch.commit())
+
+    const savedUser = await getDoc(doc(alice, 'users', 'u_alice'))
+    expect(savedUser.exists()).toBe(false)
+
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const savedBoard = await getDoc(doc(context.firestore(), 'leaderboard', 'alice'))
+      expect(savedBoard.exists()).toBe(false)
+    })
+
+    await assertSucceeds(
+      setDoc(doc(alice, 'users', 'u_alice'), { uid: 'alice', username: 'Ada' }),
+    )
   })
 
   it('serves a capped ordered page and a rank without reading private user docs', async () => {
@@ -192,6 +220,34 @@ describe('leaderboard documents', () => {
     expect(high && (await fetchLeaderboardRank(reader, 'overall', high))).toBe(1)
     expect(low && (await fetchLeaderboardRank(reader, 'winrate', low))).toBeNull()
     await assertFails(getDoc(doc(reader, 'users', 'u_high')))
+  })
+})
+
+describe('leaderboard_bounds documents', () => {
+  it('denies every client read and write', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), 'leaderboard_bounds', 'alice'), {
+        record: { win: 1, loss: 0, draw: 0, coins: 100 },
+      })
+    })
+
+    const alice = testEnv.authenticatedContext('alice').firestore()
+    const anon = testEnv.unauthenticatedContext().firestore()
+
+    await assertFails(getDoc(doc(alice, 'leaderboard_bounds', 'alice')))
+    await assertFails(getDocs(collection(alice, 'leaderboard_bounds')))
+    await assertFails(getDoc(doc(anon, 'leaderboard_bounds', 'alice')))
+    await assertFails(
+      setDoc(doc(alice, 'leaderboard_bounds', 'alice'), {
+        record: { win: 2, loss: 0, draw: 0, coins: 200 },
+      }),
+    )
+    await assertFails(deleteDoc(doc(alice, 'leaderboard_bounds', 'alice')))
+    await assertFails(
+      setDoc(doc(anon, 'leaderboard_bounds', 'alice'), {
+        record: { win: 2, loss: 0, draw: 0, coins: 200 },
+      }),
+    )
   })
 })
 

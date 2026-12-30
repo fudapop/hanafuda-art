@@ -122,40 +122,16 @@ service cloud.firestore {
     }
 
     match /leaderboard/{userId} {
-      function isOwner() {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isValidEntry() {
-        return request.resource.data.keys().hasOnly([
-            'uid', 'username', 'avatar', 'isGuest', 'record',
-            'totalGames', 'winRate', 'hasGames', 'meetsMinGames', 'lastUpdated'
-          ])
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.username is string
-          && request.resource.data.username.size() > 0
-          && request.resource.data.username.size() <= 200
-          && request.resource.data.avatar is string
-          && request.resource.data.avatar.size() > 0
-          && request.resource.data.avatar.size() <= 2048
-          && request.resource.data.isGuest is bool
-          && request.resource.data.totalGames is number
-          && request.resource.data.winRate is number
-          && request.resource.data.hasGames is bool
-          && request.resource.data.meetsMinGames is bool
-          && request.resource.data.lastUpdated is timestamp
-          && request.resource.data.record.keys().hasOnly(['win', 'loss', 'draw', 'coins'])
-          && request.resource.data.record.win is number
-          && request.resource.data.record.loss is number
-          && request.resource.data.record.draw is number
-          && request.resource.data.record.coins is number;
-      }
-
       // Public ranking fields only. Readable without signing in so the Rankings page
       // does not need the private users collection.
+      // Writes go through the Cloud Run API (Admin SDK), which bypasses these rules.
       allow read: if true;
-      allow create, update: if isOwner() && isValidEntry();
-      allow delete: if isOwner();
+      allow write: if false;
+    }
+
+    // Progression bounds used by the leaderboard API. Clients never read or write these.
+    match /leaderboard_bounds/{userId} {
+      allow read, write: if false;
     }
 
     // NEW: per-user game saves
