@@ -53,6 +53,9 @@ importers:
       '@firebase/app-types':
         specifier: ^0.9.0
         version: 0.9.3
+      '@hanafuda/rules':
+        specifier: workspace:*
+        version: link:../rules
       '@headlessui/tailwindcss':
         specifier: ^0.2.0
         version: 0.2.2(tailwindcss@4.2.1)
@@ -267,6 +270,34 @@ importers:
       '@hanafuda/shared':
         specifier: workspace:*
         version: link:../shared
+
+  packages/rules:
+    dependencies:
+      '@fudapop/hanafuda-js':
+        specifier: ^0.4.0
+        version: 0.4.0
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.14.0(jiti@2.7.0))
+      '@types/node':
+        specifier: ^22.19.4
+        version: 22.20.8
+      eslint:
+        specifier: 10.14.0
+        version: 10.14.0(jiti@2.7.0)
+      globals:
+        specifier: ^16.5.0
+        version: 16.5.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      typescript-eslint:
+        specifier: ^8.49.0
+        version: 8.76.0(eslint@10.14.0(jiti@2.7.0))(typescript@5.9.3)
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.4(@types/debug@4.1.12)(@types/node@22.20.8)(happy-dom@18.0.1)(jiti@2.7.0)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1)
 
   packages/shared: {}
 
@@ -1605,6 +1636,10 @@ packages:
 
   '@floating-ui/vue@1.1.11':
     resolution: {integrity: sha512-HzHKCNVxnGS35r9fCHBc3+uCnjw9IWIlCPL683cGgM9Kgj2BiAl8x1mS7vtvP6F9S/e/q4O6MApwSHj8hNLGfw==}
+
+  '@fudapop/hanafuda-js@0.4.0':
+    resolution: {integrity: sha512-VXqYe5h4jYnKXIgVZMLYnxaXfPuJ9mMvHaWmLaucsCUCtlYobp9a6nX9d/G2bL5vnkkDzXYdkUD8RkIo60nACg==}
+    engines: {bun: '>=1.0.0', node: '>=18.0.0'}
 
   '@google-cloud/cloud-sql-connector@1.12.1':
     resolution: {integrity: sha512-Vilc4J0L+rU+4yjxZpBFn8+bvPoibfcnP4cAAFUsON/GiT0p9qwqLKh7J2q4DaG8WnAgesfn/F2Hb+CkEZn3VA==}
@@ -12634,6 +12669,8 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
+  '@fudapop/hanafuda-js@0.4.0': {}
+
   '@google-cloud/cloud-sql-connector@1.12.1':
     dependencies:
       '@google-cloud/sql': 0.25.0
@@ -12787,13 +12824,13 @@ snapshots:
   '@grpc/grpc-js@1.8.22':
     dependencies:
       '@grpc/proto-loader': 0.7.15
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
     optional: true
 
   '@grpc/grpc-js@1.9.15':
     dependencies:
       '@grpc/proto-loader': 0.7.15
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
 
   '@grpc/proto-loader@0.7.15':
     dependencies:
@@ -15048,7 +15085,7 @@ snapshots:
   '@types/body-parser@1.19.6':
     dependencies:
       '@types/connect': 3.4.38
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
 
   '@types/caseless@0.12.5':
     optional: true
@@ -15060,11 +15097,11 @@ snapshots:
 
   '@types/connect@3.4.38':
     dependencies:
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
 
   '@types/cors@2.8.19':
     dependencies:
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
 
   '@types/d3-array@3.2.2': {}
 
@@ -15213,7 +15250,7 @@ snapshots:
 
   '@types/express-serve-static-core@5.1.1':
     dependencies:
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
       '@types/qs': 6.14.0
       '@types/range-parser': 1.2.7
       '@types/send': 1.2.1
@@ -15242,7 +15279,7 @@ snapshots:
   '@types/jsonwebtoken@9.0.10':
     dependencies:
       '@types/ms': 2.1.0
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
 
   '@types/leaflet@1.7.6':
     dependencies:
@@ -15281,7 +15318,7 @@ snapshots:
 
   '@types/node-fetch@2.6.4':
     dependencies:
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
       form-data: 3.0.5
 
   '@types/node@20.19.35':
@@ -15317,17 +15354,17 @@ snapshots:
   '@types/rimraf@3.0.2':
     dependencies:
       '@types/glob': 9.0.0
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
     optional: true
 
   '@types/send@1.2.1':
     dependencies:
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
 
   '@types/serve-static@2.2.0':
     dependencies:
       '@types/http-errors': 2.0.5
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
 
   '@types/supercluster@5.0.3':
     dependencies:
@@ -21662,7 +21699,7 @@ snapshots:
       '@protobufjs/path': 1.1.2
       '@protobufjs/pool': 1.1.0
       '@protobufjs/utf8': 1.1.0
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
       long: 5.3.2
     optional: true
 
@@ -21678,7 +21715,7 @@ snapshots:
       '@protobufjs/path': 1.1.2
       '@protobufjs/pool': 1.1.0
       '@protobufjs/utf8': 1.1.0
-      '@types/node': 20.19.35
+      '@types/node': 22.20.8
       long: 5.3.2
 
   protocol-buffers-schema@3.6.0: {}
