@@ -1,6 +1,7 @@
 import { storeToRefs } from 'pinia'
 import { useGameDataStore } from '~~/stores/gameDataStore'
 import { usePlayerStore, type PlayerKey } from '~~/stores/playerStore'
+import { useRulesStore } from '~~/stores/rulesStore'
 
 const watcher = ref()
 
@@ -19,7 +20,16 @@ export const useDecisionHandler = () => {
   const decisionIsPending = computed(() => decision.value === 'pending')
 
   const koikoiIsCalled = computed(() => decision.value === 'koikoi')
+  const applyDecision = (choice: 'stop' | 'koi-koi') => {
+    const isMultiplayerGame = useState('is-multiplayer-game', () => false)
+    if (isMultiplayerGame.value) return
+    useRulesStore().apply({ type: 'decide', choice })
+  }
+
   const callKoikoi = () => {
+    // Apply while decision is still pending so hydration can enter the
+    // engine's decision phase. collect() has already resynced from stores.
+    applyDecision('koi-koi')
     calledBy.value = ps.activePlayer.id
     decision.value = 'koikoi'
     ds.logPlayerAction(ps.activePlayer.id, 'koi-koi')
@@ -38,6 +48,7 @@ export const useDecisionHandler = () => {
 
   const stopIsCalled = computed(() => decision.value === 'stop')
   const callStop = () => {
+    applyDecision('stop')
     calledBy.value = ps.activePlayer.id
     decision.value = 'stop'
     ds.logPlayerAction(ps.activePlayer.id, 'stop')

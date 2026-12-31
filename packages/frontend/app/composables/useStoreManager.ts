@@ -475,6 +475,9 @@ export const useStoreManager = () => {
         )
       }
 
+      const { useRulesStore } = await import('~~/stores/rulesStore')
+      useRulesStore().syncFromStores()
+
       return true
     } catch (error) {
       console.error('Failed to restore game state:', error)

@@ -45,6 +45,7 @@ import type { CompletedYaku, YakuName } from '~/utils/yaku'
 import { useCardStore } from '~~/stores/cardStore'
 import { useConfigStore } from '~~/stores/configStore'
 import { type PlayerKey, usePlayerStore } from '~~/stores/playerStore'
+import { useRulesStore } from '~~/stores/rulesStore'
 
 /** Result data for a completed round */
 export type RoundResult = {
@@ -266,6 +267,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     turnCounter.value = 1
     roundCounter.value = roundHistory.value.length + 1
     useCardStore().dealCards()
+    useRulesStore().captureDeal()
     logSystemMessage(`START ROUND ${roundCounter.value}`)
   }
 
@@ -299,6 +301,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     const winner = getCurrent.value?.result?.winner ?? getPreviousResult.value?.winner ?? null
     usePlayerStore().reset(winner)
     useCardStore().reset()
+    useRulesStore().reset()
     roundOver.value = false
   }
 
@@ -325,6 +328,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     exhaustedDraw.value = false
     inputLocked.value = false
     eventHistory.splice(0, eventHistory.length)
+    useRulesStore().reset()
     const record = JSON.stringify(roundHistory.value.splice(0))
     return record
   }

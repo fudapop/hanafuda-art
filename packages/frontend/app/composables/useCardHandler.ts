@@ -2,6 +2,7 @@ import { storeToRefs } from 'pinia'
 import { useCardStore } from '~~/stores/cardStore'
 import { useConfigStore } from '~~/stores/configStore'
 import { useGameDataStore } from '~~/stores/gameDataStore'
+import { useRulesStore } from '~~/stores/rulesStore'
 import { type CardName, CARDS, matchByMonth } from '~/utils/cards'
 import { getProgress, viewingYaku, type YakuProgress } from '~/utils/yaku'
 
@@ -10,6 +11,14 @@ export const useCardHandler = () => {
   const ds = useGameDataStore()
   const config = useConfigStore()
   const { field, staged } = storeToRefs(cs)
+  const isMultiplayerGame = useState('is-multiplayer-game', () => false)
+
+  const usesRulesEngine = () => !isMultiplayerGame.value
+
+  const applyRules = (action: Parameters<ReturnType<typeof useRulesStore>['apply']>[0]) => {
+    if (!usesRulesEngine()) return null
+    return useRulesStore().apply(action)
+  }
 
   const useSelectedCard = (): Ref<CardName | null> => useState('selected', () => null)
   const useMatchedCards = () =>
@@ -121,6 +130,7 @@ export const useCardHandler = () => {
     // Reject hand taps until the next select phase. draw() assigns the
     // revealed card and must not overwrite a tap made in this window.
     ds.lockInput()
+    applyRules({ type: 'play', card: selectedCard.value })
     cs.discard(selectedCard.value, ds.getCurrent.player)
     ds.logPlayerAction(ds.getCurrent.player, 'discard', [selectedCard.value])
     selectedCard.value = null
@@ -156,9 +166,38 @@ export const useCardHandler = () => {
     }
   }
 
+  const applyMatchAction = (matches: CardName[]) => {
+    if (!usesRulesEngine()) return
+    const rules = useRulesStore()
+    const played = matches[0]
+    const chosen = matches.length === 3 ? undefined : matches[1]
+    if (!played) return
+
+    if (ds.checkCurrentPhase('draw')) {
+      if (!rules.drawHeld) rules.applyDraw(played)
+      const afterDraw = rules.ensureState()
+      if (afterDraw.phase === 'match-draw' && matches[1]) {
+        applyRules({ type: 'match', card: matches[1] })
+      }
+      rules.releaseDraw()
+      return
+    }
+
+    const current = rules.ensureState()
+    applyRules({
+      type: 'play',
+      card: played,
+      match:
+        current.phase === 'select' && matchByMonth(current.field, played).length === 2
+          ? chosen
+          : undefined,
+    })
+  }
+
   // Convention: matches[0] is always the hand card, followed by field card(s).
   // useOpponentReplay relies on this ordering to display the correct card during replay.
   const handleMatched = (matches: CardName[]) => {
+    applyMatchAction(matches)
     ds.logPlayerAction(ds.getCurrent.player, 'match', matches)
     cs.stageForCollection(matches)
     // Collect all matched card at the end of the turn;
@@ -224,6 +263,41 @@ export const useCardHandler = () => {
       const [selected, matches] = [selectedCard.value, matchedCards.value]
       if (!selected) return
 
+      if (usesRulesEngine()) {
+        const rules = useRulesStore()
+        const pickTwoMatch = () => {
+          const cardsInHand = [...cs.hand[ds.getCurrent.player]]
+          const collection = [...cs.collection[ds.getCurrent.player]]
+          const opponentCollection = new Set([...cs.collection[ds.getCurrent.inactivePlayer]])
+          const p0 = getProgress(
+            new Set([selected, matches[0], ...collection].filter((c) => !!c)),
+            opponentCollection,
+          )
+          const p1 = getProgress(
+            new Set([selected, matches[1], ...collection].filter((c) => !!c)),
+            opponentCollection,
+          )
+          return rateProgress(p0, cardsInHand) > rateProgress(p1, cardsInHand)
+            ? matches[0]!
+            : matches[1]!
+        }
+
+        if (ds.checkCurrentPhase('draw')) {
+          if (!rules.drawHeld) rules.applyDraw(selected)
+          if (rules.state?.phase === 'match-draw') {
+            const chosen = matches.length === 2 ? pickTwoMatch() : matches[0]
+            if (chosen) applyRules({ type: 'match', card: chosen })
+          }
+        } else if (ds.checkCurrentPhase('select')) {
+          if (matches.length === 2) {
+            applyRules({ type: 'play', card: selected, match: pickTwoMatch() })
+          } else {
+            applyRules({ type: 'play', card: selected, match: matches[0] })
+          }
+        }
+        rules.releaseDraw()
+      }
+
       switch (matches.length) {
         case 0:
           cs.discard(selected, ds.getCurrent.player)
@@ -267,9 +341,11 @@ export const useCardHandler = () => {
       const revealed = cs.revealCard()
       if (!revealed) {
         // The deck is empty. End the round instead of throwing.
+        if (usesRulesEngine()) useRulesStore().applyDraw(null)
         ds.endExhaustedRound()
         return
       }
+      if (usesRulesEngine()) useRulesStore().applyDraw(revealed)
       selectedCard.value = revealed
       ds.logPlayerAction(ds.getCurrent.player, 'draw', [selectedCard.value])
     },
@@ -280,6 +356,7 @@ export const useCardHandler = () => {
         `Phase check failed. Expected: 'collect'; Received: '${ds.getCurrent.phase}'`,
       )
       if (cs.staged.size) cs.collectCards(ds.getCurrent.player)
+      if (usesRulesEngine()) useRulesStore().syncFromStores()
     },
   })
 
