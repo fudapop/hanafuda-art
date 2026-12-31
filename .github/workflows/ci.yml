@@ -44,6 +44,7 @@ jobs:
       frontend: ${{ steps.decide.outputs.frontend }}
       firestore: ${{ steps.decide.outputs.firestore }}
       backend: ${{ steps.decide.outputs.backend }}
+      rules: ${{ steps.decide.outputs.rules }}
       i18n: ${{ steps.decide.outputs.i18n }}
       release: ${{ steps.decide.outputs.release }}
     steps:
@@ -91,6 +92,7 @@ jobs:
               - 'packages/frontend/**'
               - 'packages/frontend/package.json'
               - 'packages/frontend/content/en/misc/changelog.md'
+              - 'packages/rules/**'
               - 'scripts/color-mode-init.js'
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -119,6 +121,15 @@ jobs:
               - '.npmrc'
               - '.dockerignore'
               - '.github/workflows/ci.yml'
+            rules:
+              - 'packages/rules/**'
+              - 'packages/frontend/app/utils/yaku.ts'
+              - 'packages/frontend/app/utils/cards.ts'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
+              - '.github/workflows/ci.yml'
             i18n:
               - 'scripts/i18n/**'
               - 'scripts/i18n-*.ts'
@@ -139,6 +150,7 @@ jobs:
           FRONTEND: ${{ steps.filter.outputs.frontend }}
           FIRESTORE: ${{ steps.filter.outputs.firestore }}
           BACKEND: ${{ steps.filter.outputs.backend }}
+          RULES: ${{ steps.filter.outputs.rules }}
           I18N: ${{ steps.filter.outputs.i18n }}
           RELEASE: ${{ steps.filter.outputs.release }}
         run: |
@@ -147,6 +159,7 @@ jobs:
             FRONTEND=true
             FIRESTORE=true
             BACKEND=true
+            RULES=true
             I18N=true
             RELEASE=true
           fi
@@ -154,6 +167,7 @@ jobs:
             "frontend:$FRONTEND" \
             "firestore:$FIRESTORE" \
             "backend:$BACKEND" \
+            "rules:$RULES" \
             "i18n:$I18N" \
             "release:$RELEASE"
           do
@@ -165,7 +179,7 @@ jobs:
             fi
             echo "${name}=${value}" >> "$GITHUB_OUTPUT"
           done
-          echo "frontend=$FRONTEND firestore=$FIRESTORE backend=$BACKEND i18n=$I18N release=$RELEASE"
+          echo "frontend=$FRONTEND firestore=$FIRESTORE backend=$BACKEND rules=$RULES i18n=$I18N release=$RELEASE"
 
   unit-test:
     needs: changes
@@ -192,10 +206,32 @@ jobs:
       - name: Run tests
         run: pnpm -F @hanafuda/frontend test
 
-  # `pnpm typecheck` checks the frontend and the backend.
+  test-rules:
+    needs: changes
+    if: ${{ needs.changes.outputs.rules == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test rules
+        run: pnpm test:rules
+
+  # `pnpm typecheck` checks the frontend, the backend, and the rules package.
   typecheck:
     needs: changes
-    if: ${{ needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true' }}
+    if: ${{ needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.rules == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -217,7 +253,7 @@ jobs:
 
   lint:
     needs: changes
-    if: ${{ needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true' }}
+    if: ${{ needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.rules == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -241,6 +277,10 @@ jobs:
       - name: Lint backend
         if: ${{ needs.changes.outputs.backend == 'true' }}
         run: pnpm -F @hanafuda/backend lint
+
+      - name: Lint rules
+        if: ${{ needs.changes.outputs.rules == 'true' }}
+        run: pnpm -F @hanafuda/rules lint
 
   build-frontend:
     needs: changes

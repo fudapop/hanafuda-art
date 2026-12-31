@@ -10,7 +10,7 @@ NewHanafuda.art is a client-side web app for playing Koi-Koi, a traditional Japa
 
 ## Directory Structure
 
-This is a pnpm monorepo with four packages:
+This is a pnpm monorepo with five packages:
 
 ```
 packages/
@@ -34,6 +34,8 @@ packages/
     src/                      # API routes, auth middleware, Firebase Admin
   shared/                     # @hanafuda/shared types & constants
     src/                      # Shared exports
+  rules/                      # @hanafuda/rules pure koi-koi rules
+    src/                      # deal, applyAction, scoring, seeded RNG
   landing/                    # Static marketing page for fudapop.com
 docs/                         # Architecture documentation (markdown)
 scripts/                      # Build and release tooling
