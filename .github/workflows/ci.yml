@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - development
+      - 'feat/**'
 
 # Required checks must report on every pull request. A workflow-level
 # `paths:` filter would skip this workflow and leave those checks pending.
