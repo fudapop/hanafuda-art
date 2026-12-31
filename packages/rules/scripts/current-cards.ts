@@ -11,22 +11,22 @@ const DECK = [
   'sakura-no-tan',
   'sakura-no-kasu-1',
   'sakura-no-kasu-2',
-  'ayame-ni-yatsuhashi',
-  'ayame-no-tan',
-  'ayame-no-kasu-1',
-  'ayame-no-kasu-2',
-  'hagi-ni-inoshishi',
-  'hagi-no-tan',
-  'hagi-no-kasu-1',
-  'hagi-no-kasu-2',
-  'botan-ni-chou',
-  'botan-no-tan',
-  'botan-no-kasu-1',
-  'botan-no-kasu-2',
   'fuji-ni-kakku',
   'fuji-no-tan',
   'fuji-no-kasu-1',
   'fuji-no-kasu-2',
+  'ayame-ni-yatsuhashi',
+  'ayame-no-tan',
+  'ayame-no-kasu-1',
+  'ayame-no-kasu-2',
+  'botan-ni-chou',
+  'botan-no-tan',
+  'botan-no-kasu-1',
+  'botan-no-kasu-2',
+  'hagi-ni-inoshishi',
+  'hagi-no-tan',
+  'hagi-no-kasu-1',
+  'hagi-no-kasu-2',
   'susuki-ni-tsuki',
   'susuki-ni-kari',
   'susuki-no-kasu-1',
@@ -365,16 +365,13 @@ const CARDS: Readonly<Record<string, FlowerCard>> = {
 
 function shuffle(deck: CardName[]): CardName[] {
   const cards = [...deck]
-  const numberOfCards = () => cards.length
-  const shuffledCards: CardName[] = []
-
-  for (let n = 0; numberOfCards() > 0; n++) {
-    const index = Math.floor(Math.random() * (numberOfCards() - 1))
-    const randomCard = cards.splice(index, 1)
-    if (randomCard[0]) shuffledCards.push(randomCard[0])
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const current = cards[i]!
+    cards[i] = cards[j]!
+    cards[j] = current
   }
-
-  return shuffledCards
+  return cards
 }
 
 function getCardsOfType(cards: CardName[], cardType: CardType): CardName[] {

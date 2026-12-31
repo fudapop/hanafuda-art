@@ -2,10 +2,9 @@
   "id": "teyaku-field-redeal",
   "covers": [
     "teyaku-field",
-    "normal-win",
-    "koi-koi"
+    "normal-win"
   ],
-  "seed": 3,
+  "seed": 72,
   "options": {
     "rounds": 3,
     "viewings": "allow",
@@ -15,68 +14,94 @@
   "deal": {
     "hands": {
       "p1": [
-        "kiku-no-tan",
+        "kiri-no-kasu-3",
+        "botan-ni-chou",
         "matsu-no-tan",
-        "botan-no-tan",
-        "ume-ni-uguisu",
-        "momiji-ni-shika",
-        "botan-no-kasu-2",
-        "botan-no-kasu-1",
-        "sakura-ni-maku"
+        "yanagi-ni-ono-no-toufuu",
+        "sakura-no-tan",
+        "susuki-ni-tsuki",
+        "hagi-ni-inoshishi",
+        "fuji-no-tan"
       ],
       "p2": [
-        "ayame-no-tan",
-        "fuji-no-kasu-2",
-        "sakura-no-kasu-1",
-        "ume-no-tan",
-        "kiku-no-kasu-2",
-        "fuji-no-tan",
-        "yanagi-ni-ono-no-toufuu",
-        "yanagi-no-kasu"
+        "susuki-ni-kari",
+        "momiji-ni-shika",
+        "yanagi-no-tan",
+        "sakura-no-kasu-2",
+        "yanagi-no-kasu",
+        "hagi-no-tan",
+        "yanagi-ni-tsubame",
+        "sakura-ni-maku"
       ]
     },
     "field": [
-      "hagi-ni-inoshishi",
-      "kiku-ni-sakazuki",
+      "kiku-no-kasu-2",
+      "ume-no-kasu-1",
       "ayame-no-kasu-1",
-      "susuki-no-kasu-2",
-      "fuji-no-kasu-1",
-      "yanagi-ni-tsubame",
-      "fuji-ni-kakku",
+      "ayame-no-tan",
+      "hagi-no-kasu-1",
+      "susuki-no-kasu-1",
+      "hagi-no-kasu-2",
       "matsu-ni-tsuru"
     ],
     "deck": [
+      "susuki-no-kasu-2",
       "kiri-ni-ho-oh",
       "ayame-ni-yatsuhashi",
-      "kiri-no-kasu-1",
-      "momiji-no-tan",
-      "hagi-no-tan",
-      "susuki-no-kasu-1",
-      "ume-no-kasu-1",
-      "ayame-no-kasu-2",
-      "kiku-no-kasu-1",
-      "matsu-no-kasu-1",
-      "matsu-no-kasu-2",
-      "botan-ni-chou",
-      "yanagi-no-tan",
-      "susuki-ni-kari",
-      "momiji-no-kasu-1",
       "momiji-no-kasu-2",
-      "hagi-no-kasu-2",
-      "hagi-no-kasu-1",
-      "ume-no-kasu-2",
-      "sakura-no-kasu-2",
-      "susuki-ni-tsuki",
+      "momiji-no-kasu-1",
+      "ayame-no-kasu-2",
+      "botan-no-kasu-1",
+      "kiku-ni-sakazuki",
+      "fuji-no-kasu-2",
+      "ume-ni-uguisu",
+      "botan-no-kasu-2",
+      "matsu-no-kasu-1",
       "kiri-no-kasu-2",
-      "sakura-no-tan",
-      "kiri-no-kasu-3"
+      "botan-no-tan",
+      "kiri-no-kasu-1",
+      "kiku-no-tan",
+      "momiji-no-tan",
+      "kiku-no-kasu-1",
+      "fuji-no-kasu-1",
+      "matsu-no-kasu-2",
+      "ume-no-tan",
+      "fuji-ni-kakku",
+      "ume-no-kasu-2",
+      "sakura-no-kasu-1"
     ],
     "dealer": "p1"
   },
   "actions": [
     {
       "type": "play",
-      "card": "kiku-no-tan"
+      "card": "matsu-no-tan"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "hagi-no-tan",
+      "match": "hagi-no-kasu-2"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "kiri-no-kasu-3"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "match",
+      "card": "ayame-no-tan"
+    },
+    {
+      "type": "play",
+      "card": "yanagi-no-kasu"
     },
     {
       "type": "draw"
@@ -90,284 +115,7 @@
     },
     {
       "type": "play",
-      "card": "matsu-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "fuji-no-tan",
-      "match": "fuji-ni-kakku"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "momiji-ni-shika"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "fuji-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "botan-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ume-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "botan-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "decide",
-      "choice": "stop"
-    },
-    {
-      "type": "next-round"
-    },
-    {
-      "type": "play",
-      "card": "matsu-no-kasu-1"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "kiku-ni-sakazuki",
-      "match": "kiku-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "match",
       "card": "sakura-no-kasu-2"
-    },
-    {
-      "type": "decide",
-      "choice": "koi-koi"
-    },
-    {
-      "type": "play",
-      "card": "susuki-ni-tsuki"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ayame-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "fuji-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ume-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ume-no-kasu-1"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "botan-ni-chou"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "momiji-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "kiri-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "susuki-no-kasu-1"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ume-ni-uguisu"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "yanagi-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "yanagi-ni-tsubame"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ayame-ni-yatsuhashi"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "matsu-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "decide",
-      "choice": "stop"
-    },
-    {
-      "type": "next-round"
-    },
-    {
-      "type": "play",
-      "card": "matsu-no-kasu-1"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "kiri-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "hagi-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "yanagi-ni-ono-no-toufuu",
-      "match": "yanagi-ni-tsubame"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ayame-no-kasu-1"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "matsu-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "hagi-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "momiji-no-kasu-1"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ayame-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ume-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "botan-no-kasu-2"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "ume-no-tan"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "sakura-ni-maku"
-    },
-    {
-      "type": "draw"
-    },
-    {
-      "type": "play",
-      "card": "kiku-no-kasu-2"
     },
     {
       "type": "draw"
@@ -381,7 +129,243 @@
     },
     {
       "type": "play",
+      "card": "yanagi-no-tan"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "botan-ni-chou"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "yanagi-ni-tsubame"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "hagi-ni-inoshishi"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "susuki-ni-kari"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "susuki-ni-tsuki"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "decide",
+      "choice": "stop"
+    },
+    {
+      "type": "next-round"
+    },
+    {
+      "type": "play",
+      "card": "kiri-no-kasu-1"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
       "card": "sakura-no-kasu-1"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "match",
+      "card": "hagi-no-kasu-2"
+    },
+    {
+      "type": "play",
+      "card": "kiku-no-kasu-2"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "hagi-no-kasu-1"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "kiku-ni-sakazuki"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "matsu-no-tan"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "ayame-ni-yatsuhashi"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "kiri-no-kasu-3"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "susuki-no-kasu-1"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "kiri-ni-ho-oh"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "momiji-no-tan"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "botan-no-kasu-2"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "yanagi-ni-tsubame"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "decide",
+      "choice": "stop"
+    },
+    {
+      "type": "next-round"
+    },
+    {
+      "type": "play",
+      "card": "kiri-no-kasu-1",
+      "match": "kiri-ni-ho-oh"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "sakura-ni-maku"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "hagi-no-kasu-2"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "hagi-ni-inoshishi"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "botan-no-kasu-2"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "fuji-ni-kakku"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "botan-ni-chou"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "momiji-no-tan"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "susuki-no-kasu-2"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "sakura-no-kasu-2"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "yanagi-no-kasu"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "kiku-no-kasu-2"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "momiji-ni-shika"
     },
     {
       "type": "draw"
@@ -395,160 +379,55 @@
     {
       "type": "deal",
       "cards": [
-        "kiku-no-tan",
+        "kiri-no-kasu-3",
+        "botan-ni-chou",
         "matsu-no-tan",
-        "botan-no-tan",
-        "ume-ni-uguisu",
-        "momiji-ni-shika",
-        "botan-no-kasu-2",
-        "botan-no-kasu-1",
-        "sakura-ni-maku",
-        "ayame-no-tan",
-        "fuji-no-kasu-2",
-        "sakura-no-kasu-1",
-        "ume-no-tan",
-        "kiku-no-kasu-2",
-        "fuji-no-tan",
         "yanagi-ni-ono-no-toufuu",
-        "yanagi-no-kasu",
+        "sakura-no-tan",
+        "susuki-ni-tsuki",
         "hagi-ni-inoshishi",
-        "kiku-ni-sakazuki",
-        "ayame-no-kasu-1",
-        "susuki-no-kasu-2",
-        "fuji-no-kasu-1",
+        "fuji-no-tan",
+        "susuki-ni-kari",
+        "momiji-ni-shika",
+        "yanagi-no-tan",
+        "sakura-no-kasu-2",
+        "yanagi-no-kasu",
+        "hagi-no-tan",
         "yanagi-ni-tsubame",
-        "fuji-ni-kakku",
+        "sakura-ni-maku",
+        "kiku-no-kasu-2",
+        "ume-no-kasu-1",
+        "ayame-no-kasu-1",
+        "ayame-no-tan",
+        "hagi-no-kasu-1",
+        "susuki-no-kasu-1",
+        "hagi-no-kasu-2",
         "matsu-ni-tsuru",
+        "susuki-no-kasu-2",
         "kiri-ni-ho-oh",
         "ayame-ni-yatsuhashi",
-        "kiri-no-kasu-1",
-        "momiji-no-tan",
-        "hagi-no-tan",
-        "susuki-no-kasu-1",
-        "ume-no-kasu-1",
-        "ayame-no-kasu-2",
-        "kiku-no-kasu-1",
-        "matsu-no-kasu-1",
-        "matsu-no-kasu-2",
-        "botan-ni-chou",
-        "yanagi-no-tan",
-        "susuki-ni-kari",
-        "momiji-no-kasu-1",
         "momiji-no-kasu-2",
-        "hagi-no-kasu-2",
-        "hagi-no-kasu-1",
-        "ume-no-kasu-2",
-        "sakura-no-kasu-2",
-        "susuki-ni-tsuki",
+        "momiji-no-kasu-1",
+        "ayame-no-kasu-2",
+        "botan-no-kasu-1",
+        "kiku-ni-sakazuki",
+        "fuji-no-kasu-2",
+        "ume-ni-uguisu",
+        "botan-no-kasu-2",
+        "matsu-no-kasu-1",
         "kiri-no-kasu-2",
-        "sakura-no-tan",
-        "kiri-no-kasu-3"
+        "botan-no-tan",
+        "kiri-no-kasu-1",
+        "kiku-no-tan",
+        "momiji-no-tan",
+        "kiku-no-kasu-1",
+        "fuji-no-kasu-1",
+        "matsu-no-kasu-2",
+        "ume-no-tan",
+        "fuji-ni-kakku",
+        "ume-no-kasu-2",
+        "sakura-no-kasu-1"
       ]
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "kiku-no-tan"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "kiku-no-tan",
-        "kiku-ni-sakazuki"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "kiku-no-tan",
-        "kiku-ni-sakazuki"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "kiri-ni-ho-oh"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "kiri-ni-ho-oh"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "yanagi-ni-ono-no-toufuu"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "yanagi-ni-ono-no-toufuu",
-        "yanagi-ni-tsubame"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "yanagi-ni-ono-no-toufuu",
-        "yanagi-ni-tsubame"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "ayame-ni-yatsuhashi"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "ayame-ni-yatsuhashi",
-        "ayame-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "ayame-ni-yatsuhashi",
-        "ayame-no-kasu-1"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
     },
     {
       "type": "play-from-hand",
@@ -583,7 +462,7 @@
       "type": "draw-from-deck",
       "player": "p1",
       "cards": [
-        "kiri-no-kasu-1"
+        "susuki-no-kasu-2"
       ],
       "from": "deck",
       "to": "staged"
@@ -592,412 +471,74 @@
       "type": "match",
       "player": "p1",
       "cards": [
-        "kiri-no-kasu-1",
-        "kiri-ni-ho-oh"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "kiri-no-kasu-1",
-        "kiri-ni-ho-oh"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "fuji-no-tan"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "fuji-no-tan",
-        "fuji-ni-kakku"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "fuji-no-tan",
-        "fuji-ni-kakku"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "momiji-no-tan"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p2",
-      "cards": [
-        "momiji-no-tan"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "momiji-ni-shika"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "momiji-ni-shika",
-        "momiji-no-tan"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "momiji-ni-shika",
-        "momiji-no-tan"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "hagi-no-tan"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "hagi-no-tan",
-        "hagi-ni-inoshishi"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "hagi-no-tan",
-        "hagi-ni-inoshishi"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "fuji-no-kasu-2"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "fuji-no-kasu-2",
-        "fuji-no-kasu-1"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "fuji-no-kasu-2",
-        "fuji-no-kasu-1"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
+        "susuki-no-kasu-2",
         "susuki-no-kasu-1"
       ],
       "from": "deck",
       "to": "staged"
     },
     {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "susuki-no-kasu-1",
-        "susuki-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "susuki-no-kasu-1",
-        "susuki-no-kasu-2"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "botan-no-kasu-2"
-      ],
-      "from": "hand.p1",
-      "to": "field"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "ume-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "ume-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "ume-no-tan"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "ume-no-tan",
-        "ume-no-kasu-1"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "ume-no-tan",
-        "ume-no-kasu-1"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "botan-no-tan"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "botan-no-tan",
-        "botan-no-kasu-2"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
       "type": "capture-to-collection",
       "player": "p1",
       "cards": [
-        "botan-no-tan",
-        "botan-no-kasu-2"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "kiku-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "kiku-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "yaku-completed",
-      "player": "p1",
-      "yaku": [
-        "ao-tan",
-        "tan-zaku"
-      ],
-      "score": 6,
-      "cards": [
-        "kiku-no-tan",
-        "kiku-ni-sakazuki",
-        "matsu-no-tan",
-        "matsu-ni-tsuru",
-        "kiri-no-kasu-1",
-        "kiri-ni-ho-oh",
-        "momiji-ni-shika",
-        "momiji-no-tan",
-        "hagi-no-tan",
-        "hagi-ni-inoshishi",
-        "botan-no-tan",
-        "botan-no-kasu-2"
-      ]
-    },
-    {
-      "type": "koi-koi-decision",
-      "player": "p1",
-      "choice": "stop"
-    },
-    {
-      "type": "round-end",
-      "winner": "p1",
-      "score": 6,
-      "reason": "stop"
-    },
-    {
-      "type": "redeal",
-      "reason": "field-teshi",
-      "cards": [
-        "botan-ni-chou",
-        "momiji-no-kasu-1",
-        "sakura-no-kasu-2",
-        "botan-no-tan",
-        "sakura-no-tan",
-        "hagi-no-tan",
-        "botan-no-kasu-1",
-        "botan-no-kasu-2"
-      ]
-    },
-    {
-      "type": "deal",
-      "cards": [
-        "susuki-ni-tsuki",
-        "ume-no-kasu-1",
-        "susuki-no-kasu-1",
-        "fuji-no-tan",
-        "ayame-ni-yatsuhashi",
-        "yanagi-no-tan",
-        "matsu-no-kasu-1",
-        "momiji-no-kasu-2",
-        "ume-ni-uguisu",
-        "botan-ni-chou",
-        "yanagi-ni-tsubame",
-        "matsu-no-tan",
-        "kiku-ni-sakazuki",
-        "ume-no-kasu-2",
-        "ayame-no-kasu-2",
-        "kiri-no-kasu-2",
-        "fuji-ni-kakku",
-        "sakura-no-kasu-1",
-        "matsu-ni-tsuru",
-        "sakura-no-kasu-2",
-        "kiku-no-tan",
         "susuki-no-kasu-2",
-        "momiji-no-kasu-1",
-        "kiku-no-kasu-1",
-        "momiji-no-tan",
-        "sakura-ni-maku",
-        "ayame-no-kasu-1",
-        "sakura-no-tan",
-        "fuji-no-kasu-2",
-        "kiku-no-kasu-2",
-        "botan-no-kasu-2",
-        "momiji-ni-shika",
+        "susuki-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "hagi-no-tan"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
         "hagi-no-tan",
-        "kiri-no-kasu-1",
-        "ume-no-tan",
-        "kiri-ni-ho-oh",
-        "hagi-ni-inoshishi",
-        "hagi-no-kasu-2",
-        "botan-no-kasu-1",
-        "botan-no-tan",
-        "fuji-no-kasu-1",
-        "ayame-no-tan",
-        "yanagi-ni-ono-no-toufuu",
-        "matsu-no-kasu-2",
-        "susuki-ni-kari",
-        "yanagi-no-kasu",
-        "hagi-no-kasu-1",
-        "kiri-no-kasu-3"
-      ]
+        "hagi-no-kasu-2"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "hagi-no-tan",
+        "hagi-no-kasu-2"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "kiri-ni-ho-oh"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "kiri-ni-ho-oh"
+      ],
+      "from": "deck",
+      "to": "field"
     },
     {
       "type": "play-from-hand",
       "player": "p1",
       "cards": [
-        "matsu-no-kasu-1"
+        "kiri-no-kasu-3"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -1006,8 +547,8 @@
       "type": "match",
       "player": "p1",
       "cards": [
-        "matsu-no-kasu-1",
-        "matsu-ni-tsuru"
+        "kiri-no-kasu-3",
+        "kiri-ni-ho-oh"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -1016,8 +557,8 @@
       "type": "capture-to-collection",
       "player": "p1",
       "cards": [
-        "matsu-no-kasu-1",
-        "matsu-ni-tsuru"
+        "kiri-no-kasu-3",
+        "kiri-ni-ho-oh"
       ],
       "from": "staged",
       "to": "collection.p1"
@@ -1026,7 +567,7 @@
       "type": "draw-from-deck",
       "player": "p1",
       "cards": [
-        "momiji-no-tan"
+        "ayame-ni-yatsuhashi"
       ],
       "from": "deck",
       "to": "staged"
@@ -1035,8 +576,8 @@
       "type": "match",
       "player": "p1",
       "cards": [
-        "momiji-no-tan",
-        "momiji-no-kasu-1"
+        "ayame-ni-yatsuhashi",
+        "ayame-no-tan"
       ],
       "from": "deck",
       "to": "staged"
@@ -1045,19 +586,198 @@
       "type": "capture-to-collection",
       "player": "p1",
       "cards": [
-        "momiji-no-tan",
-        "momiji-no-kasu-1"
+        "ayame-ni-yatsuhashi",
+        "ayame-no-tan"
       ],
       "from": "staged",
       "to": "collection.p1"
     },
     {
       "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "yanagi-no-kasu"
+      ],
+      "from": "hand.p2",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "momiji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "momiji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "yanagi-ni-ono-no-toufuu"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "yanagi-ni-ono-no-toufuu",
+        "yanagi-no-kasu"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "yanagi-ni-ono-no-toufuu",
+        "yanagi-no-kasu"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "momiji-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "momiji-no-kasu-1",
+        "momiji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "momiji-no-kasu-1",
+        "momiji-no-kasu-2"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "sakura-no-kasu-2"
+      ],
+      "from": "hand.p2",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "ayame-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "ayame-no-kasu-2",
+        "ayame-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "ayame-no-kasu-2",
+        "ayame-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "sakura-no-tan"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "sakura-no-tan",
+        "sakura-no-kasu-2"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "sakura-no-tan",
+        "sakura-no-kasu-2"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "botan-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p1",
+      "cards": [
+        "botan-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "yanagi-no-tan"
+      ],
+      "from": "hand.p2",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
       "player": "p2",
       "cards": [
         "kiku-ni-sakazuki"
       ],
-      "from": "hand.p2",
+      "from": "deck",
       "to": "staged"
     },
     {
@@ -1065,7 +785,83 @@
       "player": "p2",
       "cards": [
         "kiku-ni-sakazuki",
-        "kiku-no-tan"
+        "kiku-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "kiku-ni-sakazuki",
+        "kiku-no-kasu-2"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "botan-ni-chou"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "botan-ni-chou",
+        "botan-no-kasu-1"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "botan-ni-chou",
+        "botan-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "fuji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p1",
+      "cards": [
+        "fuji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "yanagi-ni-tsubame"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "yanagi-ni-tsubame",
+        "yanagi-no-tan"
       ],
       "from": "hand.p2",
       "to": "staged"
@@ -1074,8 +870,8 @@
       "type": "capture-to-collection",
       "player": "p2",
       "cards": [
-        "kiku-ni-sakazuki",
-        "kiku-no-tan"
+        "yanagi-ni-tsubame",
+        "yanagi-no-tan"
       ],
       "from": "staged",
       "to": "collection.p2"
@@ -1084,7 +880,7 @@
       "type": "draw-from-deck",
       "player": "p2",
       "cards": [
-        "sakura-ni-maku"
+        "ume-ni-uguisu"
       ],
       "from": "deck",
       "to": "staged"
@@ -1093,8 +889,8 @@
       "type": "match",
       "player": "p2",
       "cards": [
-        "sakura-ni-maku",
-        "sakura-no-kasu-2"
+        "ume-ni-uguisu",
+        "ume-no-kasu-1"
       ],
       "from": "deck",
       "to": "staged"
@@ -1103,30 +899,85 @@
       "type": "capture-to-collection",
       "player": "p2",
       "cards": [
-        "sakura-ni-maku",
-        "sakura-no-kasu-2"
+        "ume-ni-uguisu",
+        "ume-no-kasu-1"
       ],
       "from": "staged",
       "to": "collection.p2"
     },
     {
-      "type": "yaku-completed",
-      "player": "p2",
-      "yaku": [
-        "hanami-zake"
-      ],
-      "score": 5,
+      "type": "play-from-hand",
+      "player": "p1",
       "cards": [
-        "kiku-ni-sakazuki",
-        "kiku-no-tan",
-        "sakura-ni-maku",
-        "sakura-no-kasu-2"
-      ]
+        "hagi-ni-inoshishi"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
     },
     {
-      "type": "koi-koi-decision",
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "hagi-ni-inoshishi",
+        "hagi-no-kasu-1"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "hagi-ni-inoshishi",
+        "hagi-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "botan-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p1",
+      "cards": [
+        "botan-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
       "player": "p2",
-      "choice": "koi-koi"
+      "cards": [
+        "susuki-ni-kari"
+      ],
+      "from": "hand.p2",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "matsu-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "matsu-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "field"
     },
     {
       "type": "play-from-hand",
@@ -1142,7 +993,7 @@
       "player": "p1",
       "cards": [
         "susuki-ni-tsuki",
-        "susuki-no-kasu-2"
+        "susuki-ni-kari"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -1152,7 +1003,7 @@
       "player": "p1",
       "cards": [
         "susuki-ni-tsuki",
-        "susuki-no-kasu-2"
+        "susuki-ni-kari"
       ],
       "from": "staged",
       "to": "collection.p1"
@@ -1160,320 +1011,226 @@
     {
       "type": "draw-from-deck",
       "player": "p1",
-      "cards": [
-        "ayame-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "ayame-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-2"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-2",
-        "ayame-no-kasu-1"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-2",
-        "ayame-no-kasu-1"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "sakura-no-tan"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "sakura-no-tan",
-        "sakura-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "sakura-no-tan",
-        "sakura-no-kasu-1"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "fuji-no-tan"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "fuji-no-tan",
-        "fuji-ni-kakku"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "fuji-no-tan",
-        "fuji-ni-kakku"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "fuji-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "fuji-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "ume-no-kasu-2"
-      ],
-      "from": "hand.p2",
-      "to": "field"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "kiku-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "kiku-no-kasu-2",
-        "kiku-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "kiku-no-kasu-2",
-        "kiku-no-kasu-1"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "ume-no-kasu-1"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "ume-no-kasu-1",
-        "ume-no-kasu-2"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "ume-no-kasu-1",
-        "ume-no-kasu-2"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "botan-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "botan-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "botan-ni-chou"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "botan-ni-chou",
-        "botan-no-kasu-2"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "botan-ni-chou",
-        "botan-no-kasu-2"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "momiji-ni-shika"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p2",
-      "cards": [
-        "momiji-ni-shika"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "momiji-no-kasu-2"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "momiji-no-kasu-2",
-        "momiji-ni-shika"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "momiji-no-kasu-2",
-        "momiji-ni-shika"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "hagi-no-tan"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "hagi-no-tan"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
       "cards": [
         "kiri-no-kasu-2"
       ],
-      "from": "hand.p2",
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p1",
+      "cards": [
+        "kiri-no-kasu-2"
+      ],
+      "from": "deck",
       "to": "field"
     },
     {
-      "type": "draw-from-deck",
-      "player": "p2",
+      "type": "yaku-completed",
+      "player": "p1",
+      "yaku": [
+        "ame-shikou"
+      ],
+      "score": 7,
+      "cards": [
+        "matsu-no-tan",
+        "matsu-ni-tsuru",
+        "susuki-no-kasu-2",
+        "susuki-no-kasu-1",
+        "kiri-no-kasu-3",
+        "kiri-ni-ho-oh",
+        "ayame-ni-yatsuhashi",
+        "ayame-no-tan",
+        "yanagi-ni-ono-no-toufuu",
+        "yanagi-no-kasu",
+        "momiji-no-kasu-1",
+        "momiji-no-kasu-2",
+        "sakura-no-tan",
+        "sakura-no-kasu-2",
+        "botan-ni-chou",
+        "botan-no-kasu-1",
+        "hagi-ni-inoshishi",
+        "hagi-no-kasu-1",
+        "susuki-ni-tsuki",
+        "susuki-ni-kari"
+      ]
+    },
+    {
+      "type": "koi-koi-decision",
+      "player": "p1",
+      "choice": "stop"
+    },
+    {
+      "type": "round-end",
+      "winner": "p1",
+      "score": 7,
+      "reason": "stop"
+    },
+    {
+      "type": "redeal",
+      "reason": "field-teshi",
+      "cards": [
+        "fuji-ni-kakku",
+        "matsu-no-kasu-1",
+        "fuji-no-tan",
+        "ume-no-kasu-2",
+        "fuji-no-kasu-2",
+        "fuji-no-kasu-1",
+        "botan-no-tan",
+        "momiji-no-tan"
+      ]
+    },
+    {
+      "type": "deal",
+      "cards": [
+        "kiku-no-kasu-2",
+        "kiri-no-kasu-1",
+        "susuki-no-kasu-1",
+        "kiku-ni-sakazuki",
+        "yanagi-ni-ono-no-toufuu",
+        "yanagi-ni-tsubame",
+        "ayame-ni-yatsuhashi",
+        "momiji-no-tan",
+        "hagi-no-kasu-1",
+        "botan-no-kasu-2",
+        "matsu-no-tan",
+        "sakura-no-kasu-1",
+        "kiri-no-kasu-3",
+        "ayame-no-kasu-2",
+        "ayame-no-tan",
+        "kiri-ni-ho-oh",
+        "botan-no-tan",
+        "ume-no-kasu-1",
+        "hagi-no-kasu-2",
+        "sakura-no-kasu-2",
+        "sakura-ni-maku",
+        "kiri-no-kasu-2",
+        "sakura-no-tan",
+        "hagi-ni-inoshishi",
+        "botan-ni-chou",
+        "hagi-no-tan",
+        "fuji-no-kasu-2",
+        "matsu-no-kasu-1",
+        "ayame-no-kasu-1",
+        "kiku-no-kasu-1",
+        "matsu-no-kasu-2",
+        "botan-no-kasu-1",
+        "momiji-no-kasu-2",
+        "fuji-ni-kakku",
+        "ume-ni-uguisu",
+        "fuji-no-tan",
+        "kiku-no-tan",
+        "susuki-no-kasu-2",
+        "yanagi-no-kasu",
+        "ume-no-kasu-2",
+        "susuki-ni-tsuki",
+        "ume-no-tan",
+        "yanagi-no-tan",
+        "matsu-ni-tsuru",
+        "fuji-no-kasu-1",
+        "momiji-ni-shika",
+        "susuki-ni-kari",
+        "momiji-no-kasu-1"
+      ]
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
       "cards": [
         "kiri-no-kasu-1"
       ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "kiri-no-kasu-1",
+        "kiri-no-kasu-2"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "kiri-no-kasu-1",
+        "kiri-no-kasu-2"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "botan-ni-chou"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "botan-ni-chou",
+        "botan-no-tan"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "botan-ni-chou",
+        "botan-no-tan"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "sakura-no-kasu-1"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "sakura-no-kasu-1",
+        "sakura-no-kasu-2",
+        "sakura-ni-maku",
+        "sakura-no-tan"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "sakura-no-kasu-1",
+        "sakura-no-kasu-2",
+        "sakura-ni-maku",
+        "sakura-no-tan"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "hagi-no-tan"
+      ],
       "from": "deck",
       "to": "staged"
     },
@@ -1481,8 +1238,8 @@
       "type": "match",
       "player": "p2",
       "cards": [
-        "kiri-no-kasu-1",
-        "kiri-no-kasu-2"
+        "hagi-no-tan",
+        "hagi-no-kasu-2"
       ],
       "from": "deck",
       "to": "staged"
@@ -1491,11 +1248,253 @@
       "type": "capture-to-collection",
       "player": "p2",
       "cards": [
-        "kiri-no-kasu-1",
-        "kiri-no-kasu-2"
+        "hagi-no-tan",
+        "hagi-no-kasu-2"
       ],
       "from": "staged",
       "to": "collection.p2"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "kiku-no-kasu-2"
+      ],
+      "from": "hand.p1",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "fuji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p1",
+      "cards": [
+        "fuji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "hagi-no-kasu-1"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "hagi-no-kasu-1",
+        "hagi-ni-inoshishi"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "hagi-no-kasu-1",
+        "hagi-ni-inoshishi"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "matsu-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "matsu-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "kiku-ni-sakazuki"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "kiku-ni-sakazuki",
+        "kiku-no-kasu-2"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "kiku-ni-sakazuki",
+        "kiku-no-kasu-2"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "ayame-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p1",
+      "cards": [
+        "ayame-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "matsu-no-tan"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "matsu-no-tan",
+        "matsu-no-kasu-1"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "matsu-no-tan",
+        "matsu-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "kiku-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "kiku-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "ayame-ni-yatsuhashi"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "ayame-ni-yatsuhashi",
+        "ayame-no-kasu-1"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "ayame-ni-yatsuhashi",
+        "ayame-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "matsu-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p1",
+      "cards": [
+        "matsu-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "kiri-no-kasu-3"
+      ],
+      "from": "hand.p2",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "botan-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "botan-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "field"
     },
     {
       "type": "play-from-hand",
@@ -1510,7 +1509,7 @@
       "type": "draw-from-deck",
       "player": "p1",
       "cards": [
-        "ume-no-tan"
+        "momiji-no-kasu-2"
       ],
       "from": "deck",
       "to": "staged"
@@ -1519,102 +1518,17 @@
       "type": "discard",
       "player": "p1",
       "cards": [
-        "ume-no-tan"
+        "momiji-no-kasu-2"
       ],
       "from": "deck",
       "to": "field"
     },
     {
       "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "ume-ni-uguisu"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "ume-ni-uguisu",
-        "ume-no-tan"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "ume-ni-uguisu",
-        "ume-no-tan"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
       "player": "p2",
       "cards": [
         "kiri-ni-ho-oh"
       ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p2",
-      "cards": [
-        "kiri-ni-ho-oh"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "yanagi-no-tan"
-      ],
-      "from": "hand.p1",
-      "to": "field"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "hagi-ni-inoshishi"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "hagi-ni-inoshishi",
-        "hagi-no-tan"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "hagi-ni-inoshishi",
-        "hagi-no-tan"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "yanagi-ni-tsubame"
-      ],
       "from": "hand.p2",
       "to": "staged"
     },
@@ -1622,216 +1536,8 @@
       "type": "match",
       "player": "p2",
       "cards": [
-        "yanagi-ni-tsubame",
-        "yanagi-no-tan"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "yanagi-ni-tsubame",
-        "yanagi-no-tan"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "hagi-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p2",
-      "cards": [
-        "hagi-no-kasu-2"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "ayame-ni-yatsuhashi"
-      ],
-      "from": "hand.p1",
-      "to": "field"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "botan-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "botan-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "matsu-no-tan"
-      ],
-      "from": "hand.p2",
-      "to": "field"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "botan-no-tan"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "botan-no-tan",
-        "botan-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "botan-no-tan",
-        "botan-no-kasu-1"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "yaku-completed",
-      "player": "p2",
-      "yaku": [
-        "hanami-zake",
-        "tan-zaku",
-        "kasu"
-      ],
-      "score": 14,
-      "cards": [
-        "kiku-ni-sakazuki",
-        "kiku-no-tan",
-        "sakura-ni-maku",
-        "sakura-no-kasu-2",
-        "ayame-no-kasu-2",
-        "ayame-no-kasu-1",
-        "sakura-no-tan",
-        "sakura-no-kasu-1",
-        "kiku-no-kasu-2",
-        "kiku-no-kasu-1",
-        "botan-ni-chou",
-        "botan-no-kasu-2",
-        "kiri-no-kasu-1",
-        "kiri-no-kasu-2",
-        "ume-ni-uguisu",
-        "ume-no-tan",
-        "yanagi-ni-tsubame",
-        "yanagi-no-tan",
-        "botan-no-tan",
-        "botan-no-kasu-1"
-      ]
-    },
-    {
-      "type": "koi-koi-decision",
-      "player": "p2",
-      "choice": "stop"
-    },
-    {
-      "type": "round-end",
-      "winner": "p2",
-      "score": 14,
-      "reason": "stop"
-    },
-    {
-      "type": "deal",
-      "cards": [
-        "kiri-no-kasu-2",
-        "matsu-no-kasu-2",
-        "ume-no-tan",
-        "sakura-no-kasu-1",
-        "ume-no-kasu-2",
-        "yanagi-ni-ono-no-toufuu",
-        "kiku-no-kasu-2",
-        "momiji-no-kasu-1",
-        "hagi-no-kasu-2",
-        "matsu-no-kasu-1",
-        "hagi-no-tan",
-        "ayame-no-kasu-1",
-        "sakura-ni-maku",
-        "sakura-no-tan",
-        "botan-no-kasu-2",
-        "ayame-no-kasu-2",
-        "matsu-ni-tsuru",
-        "susuki-ni-kari",
-        "fuji-no-kasu-1",
-        "botan-no-kasu-1",
         "kiri-ni-ho-oh",
-        "yanagi-no-tan",
-        "yanagi-ni-tsubame",
-        "hagi-ni-inoshishi",
-        "botan-ni-chou",
-        "hagi-no-kasu-1",
-        "ayame-ni-yatsuhashi",
-        "momiji-ni-shika",
-        "matsu-no-tan",
-        "ayame-no-tan",
-        "fuji-no-kasu-2",
-        "kiri-no-kasu-1",
-        "fuji-ni-kakku",
-        "susuki-no-kasu-2",
-        "sakura-no-kasu-2",
-        "kiku-no-tan",
-        "momiji-no-tan",
-        "ume-ni-uguisu",
-        "yanagi-no-kasu",
-        "fuji-no-tan",
-        "ume-no-kasu-1",
-        "botan-no-tan",
-        "kiku-ni-sakazuki",
-        "kiku-no-kasu-1",
-        "momiji-no-kasu-2",
-        "susuki-no-kasu-1",
-        "susuki-ni-tsuki",
         "kiri-no-kasu-3"
-      ]
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "matsu-no-kasu-1"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "matsu-no-kasu-1",
-        "matsu-ni-tsuru"
       ],
       "from": "hand.p2",
       "to": "staged"
@@ -1840,8 +1546,8 @@
       "type": "capture-to-collection",
       "player": "p2",
       "cards": [
-        "matsu-no-kasu-1",
-        "matsu-ni-tsuru"
+        "kiri-ni-ho-oh",
+        "kiri-no-kasu-3"
       ],
       "from": "staged",
       "to": "collection.p2"
@@ -1850,7 +1556,7 @@
       "type": "draw-from-deck",
       "player": "p2",
       "cards": [
-        "botan-ni-chou"
+        "fuji-ni-kakku"
       ],
       "from": "deck",
       "to": "staged"
@@ -1859,302 +1565,18 @@
       "type": "match",
       "player": "p2",
       "cards": [
-        "botan-ni-chou",
-        "botan-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "botan-ni-chou",
-        "botan-no-kasu-1"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "kiri-no-kasu-2"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "kiri-no-kasu-2",
-        "kiri-ni-ho-oh"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "kiri-no-kasu-2",
-        "kiri-ni-ho-oh"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "hagi-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "hagi-no-kasu-1",
-        "hagi-ni-inoshishi"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "hagi-no-kasu-1",
-        "hagi-ni-inoshishi"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "hagi-no-kasu-2"
-      ],
-      "from": "hand.p2",
-      "to": "field"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "ayame-ni-yatsuhashi"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p2",
-      "cards": [
-        "ayame-ni-yatsuhashi"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "yanagi-ni-ono-no-toufuu"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "yanagi-ni-ono-no-toufuu",
-        "yanagi-ni-tsubame"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "yanagi-ni-ono-no-toufuu",
-        "yanagi-ni-tsubame"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "momiji-ni-shika"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "momiji-ni-shika"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-1"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-1",
-        "ayame-ni-yatsuhashi"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-1",
-        "ayame-ni-yatsuhashi"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "matsu-no-tan"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p2",
-      "cards": [
-        "matsu-no-tan"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "matsu-no-kasu-2"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "matsu-no-kasu-2",
-        "matsu-no-tan"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "matsu-no-kasu-2",
-        "matsu-no-tan"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "ayame-no-tan"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "ayame-no-tan"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "hagi-no-tan"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "hagi-no-tan",
-        "hagi-no-kasu-2"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "hagi-no-tan",
-        "hagi-no-kasu-2"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
+        "fuji-ni-kakku",
         "fuji-no-kasu-2"
       ],
       "from": "deck",
       "to": "staged"
     },
     {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "fuji-no-kasu-2",
-        "fuji-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
       "type": "capture-to-collection",
       "player": "p2",
       "cards": [
-        "fuji-no-kasu-2",
-        "fuji-no-kasu-1"
+        "fuji-ni-kakku",
+        "fuji-no-kasu-2"
       ],
       "from": "staged",
       "to": "collection.p2"
@@ -2163,7 +1585,7 @@
       "type": "play-from-hand",
       "player": "p1",
       "cards": [
-        "momiji-no-kasu-1"
+        "momiji-no-tan"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -2172,8 +1594,8 @@
       "type": "match",
       "player": "p1",
       "cards": [
-        "momiji-no-kasu-1",
-        "momiji-ni-shika"
+        "momiji-no-tan",
+        "momiji-no-kasu-2"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -2182,8 +1604,8 @@
       "type": "capture-to-collection",
       "player": "p1",
       "cards": [
-        "momiji-no-kasu-1",
-        "momiji-ni-shika"
+        "momiji-no-tan",
+        "momiji-no-kasu-2"
       ],
       "from": "staged",
       "to": "collection.p1"
@@ -2192,81 +1614,7 @@
       "type": "draw-from-deck",
       "player": "p1",
       "cards": [
-        "kiri-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p1",
-      "cards": [
-        "kiri-no-kasu-1"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-2"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-2",
-        "ayame-no-tan"
-      ],
-      "from": "hand.p2",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "ayame-no-kasu-2",
-        "ayame-no-tan"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p2",
-      "cards": [
-        "fuji-ni-kakku"
-      ],
-      "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "discard",
-      "player": "p2",
-      "cards": [
-        "fuji-ni-kakku"
-      ],
-      "from": "deck",
-      "to": "field"
-    },
-    {
-      "type": "play-from-hand",
-      "player": "p1",
-      "cards": [
-        "ume-no-kasu-2"
-      ],
-      "from": "hand.p1",
-      "to": "field"
-    },
-    {
-      "type": "draw-from-deck",
-      "player": "p1",
-      "cards": [
-        "susuki-no-kasu-2"
+        "ume-ni-uguisu"
       ],
       "from": "deck",
       "to": "staged"
@@ -2275,8 +1623,8 @@
       "type": "match",
       "player": "p1",
       "cards": [
-        "susuki-no-kasu-2",
-        "susuki-ni-kari"
+        "ume-ni-uguisu",
+        "ume-no-kasu-1"
       ],
       "from": "deck",
       "to": "staged"
@@ -2285,8 +1633,8 @@
       "type": "capture-to-collection",
       "player": "p1",
       "cards": [
-        "susuki-no-kasu-2",
-        "susuki-ni-kari"
+        "ume-ni-uguisu",
+        "ume-no-kasu-1"
       ],
       "from": "staged",
       "to": "collection.p1"
@@ -2298,13 +1646,33 @@
         "botan-no-kasu-2"
       ],
       "from": "hand.p2",
-      "to": "field"
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "botan-no-kasu-2",
+        "botan-no-kasu-1"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "botan-no-kasu-2",
+        "botan-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
     },
     {
       "type": "draw-from-deck",
       "player": "p2",
       "cards": [
-        "sakura-no-kasu-2"
+        "fuji-no-tan"
       ],
       "from": "deck",
       "to": "staged"
@@ -2313,7 +1681,7 @@
       "type": "discard",
       "player": "p2",
       "cards": [
-        "sakura-no-kasu-2"
+        "fuji-no-tan"
       ],
       "from": "deck",
       "to": "field"
@@ -2322,30 +1690,10 @@
       "type": "play-from-hand",
       "player": "p1",
       "cards": [
-        "ume-no-tan"
+        "yanagi-ni-tsubame"
       ],
       "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "match",
-      "player": "p1",
-      "cards": [
-        "ume-no-tan",
-        "ume-no-kasu-2"
-      ],
-      "from": "hand.p1",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p1",
-      "cards": [
-        "ume-no-tan",
-        "ume-no-kasu-2"
-      ],
-      "from": "staged",
-      "to": "collection.p1"
+      "to": "field"
     },
     {
       "type": "draw-from-deck",
@@ -2357,13 +1705,170 @@
       "to": "staged"
     },
     {
-      "type": "discard",
+      "type": "match",
       "player": "p1",
       "cards": [
-        "kiku-no-tan"
+        "kiku-no-tan",
+        "kiku-no-kasu-1"
       ],
       "from": "deck",
-      "to": "field"
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "kiku-no-tan",
+        "kiku-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "yaku-completed",
+      "player": "p1",
+      "yaku": [
+        "ao-tan"
+      ],
+      "score": 5,
+      "cards": [
+        "kiri-no-kasu-1",
+        "kiri-no-kasu-2",
+        "botan-ni-chou",
+        "botan-no-tan",
+        "kiku-ni-sakazuki",
+        "kiku-no-kasu-2",
+        "ayame-ni-yatsuhashi",
+        "ayame-no-kasu-1",
+        "momiji-no-tan",
+        "momiji-no-kasu-2",
+        "ume-ni-uguisu",
+        "ume-no-kasu-1",
+        "kiku-no-tan",
+        "kiku-no-kasu-1"
+      ]
+    },
+    {
+      "type": "koi-koi-decision",
+      "player": "p1",
+      "choice": "stop"
+    },
+    {
+      "type": "round-end",
+      "winner": "p1",
+      "score": 5,
+      "reason": "stop"
+    },
+    {
+      "type": "deal",
+      "cards": [
+        "hagi-no-kasu-2",
+        "botan-no-kasu-2",
+        "botan-ni-chou",
+        "yanagi-no-kasu",
+        "hagi-no-tan",
+        "momiji-ni-shika",
+        "susuki-no-kasu-2",
+        "kiri-no-kasu-1",
+        "sakura-no-kasu-2",
+        "sakura-ni-maku",
+        "hagi-ni-inoshishi",
+        "kiku-no-kasu-2",
+        "fuji-ni-kakku",
+        "susuki-no-kasu-1",
+        "momiji-no-tan",
+        "hagi-no-kasu-1",
+        "ume-no-tan",
+        "sakura-no-kasu-1",
+        "fuji-no-tan",
+        "kiri-no-kasu-2",
+        "kiri-ni-ho-oh",
+        "matsu-ni-tsuru",
+        "yanagi-no-tan",
+        "ayame-ni-yatsuhashi",
+        "yanagi-ni-tsubame",
+        "kiku-no-tan",
+        "kiku-no-kasu-1",
+        "matsu-no-kasu-1",
+        "ayame-no-kasu-1",
+        "ayame-no-kasu-2",
+        "momiji-no-kasu-1",
+        "susuki-ni-kari",
+        "ayame-no-tan",
+        "matsu-no-kasu-2",
+        "botan-no-kasu-1",
+        "momiji-no-kasu-2",
+        "kiri-no-kasu-3",
+        "kiku-ni-sakazuki",
+        "susuki-ni-tsuki",
+        "yanagi-ni-ono-no-toufuu",
+        "sakura-no-tan",
+        "ume-no-kasu-1",
+        "botan-no-tan",
+        "fuji-no-kasu-1",
+        "ume-no-kasu-2",
+        "fuji-no-kasu-2",
+        "matsu-no-tan",
+        "ume-ni-uguisu"
+      ]
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "kiri-no-kasu-1"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "kiri-no-kasu-1",
+        "kiri-ni-ho-oh"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "kiri-no-kasu-1",
+        "kiri-ni-ho-oh"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "yanagi-ni-tsubame"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "yanagi-ni-tsubame",
+        "yanagi-no-tan"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "yanagi-ni-tsubame",
+        "yanagi-no-tan"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
     },
     {
       "type": "play-from-hand",
@@ -2379,7 +1884,7 @@
       "player": "p2",
       "cards": [
         "sakura-ni-maku",
-        "sakura-no-kasu-2"
+        "sakura-no-kasu-1"
       ],
       "from": "hand.p2",
       "to": "staged"
@@ -2389,7 +1894,7 @@
       "player": "p2",
       "cards": [
         "sakura-ni-maku",
-        "sakura-no-kasu-2"
+        "sakura-no-kasu-1"
       ],
       "from": "staged",
       "to": "collection.p2"
@@ -2398,7 +1903,7 @@
       "type": "draw-from-deck",
       "player": "p2",
       "cards": [
-        "momiji-no-tan"
+        "kiku-no-tan"
       ],
       "from": "deck",
       "to": "staged"
@@ -2407,7 +1912,7 @@
       "type": "discard",
       "player": "p2",
       "cards": [
-        "momiji-no-tan"
+        "kiku-no-tan"
       ],
       "from": "deck",
       "to": "field"
@@ -2416,7 +1921,188 @@
       "type": "play-from-hand",
       "player": "p1",
       "cards": [
-        "kiku-no-kasu-2"
+        "hagi-no-kasu-2"
+      ],
+      "from": "hand.p1",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "kiku-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "kiku-no-kasu-1",
+        "kiku-no-tan"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "kiku-no-kasu-1",
+        "kiku-no-tan"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "hagi-ni-inoshishi"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "hagi-ni-inoshishi",
+        "hagi-no-kasu-2"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "hagi-ni-inoshishi",
+        "hagi-no-kasu-2"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "matsu-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "matsu-no-kasu-1",
+        "matsu-ni-tsuru"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "matsu-no-kasu-1",
+        "matsu-ni-tsuru"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "botan-no-kasu-2"
+      ],
+      "from": "hand.p1",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "ayame-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "ayame-no-kasu-1",
+        "ayame-ni-yatsuhashi"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "ayame-no-kasu-1",
+        "ayame-ni-yatsuhashi"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "fuji-ni-kakku"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "fuji-ni-kakku",
+        "fuji-no-tan"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "fuji-ni-kakku",
+        "fuji-no-tan"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "ayame-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "ayame-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "botan-ni-chou"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -2425,8 +2111,8 @@
       "type": "match",
       "player": "p1",
       "cards": [
-        "kiku-no-kasu-2",
-        "kiku-no-tan"
+        "botan-ni-chou",
+        "botan-no-kasu-2"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -2435,8 +2121,8 @@
       "type": "capture-to-collection",
       "player": "p1",
       "cards": [
-        "kiku-no-kasu-2",
-        "kiku-no-tan"
+        "botan-ni-chou",
+        "botan-no-kasu-2"
       ],
       "from": "staged",
       "to": "collection.p1"
@@ -2445,7 +2131,7 @@
       "type": "draw-from-deck",
       "player": "p1",
       "cards": [
-        "ume-ni-uguisu"
+        "momiji-no-kasu-1"
       ],
       "from": "deck",
       "to": "staged"
@@ -2454,7 +2140,7 @@
       "type": "discard",
       "player": "p1",
       "cards": [
-        "ume-ni-uguisu"
+        "momiji-no-kasu-1"
       ],
       "from": "deck",
       "to": "field"
@@ -2463,7 +2149,112 @@
       "type": "play-from-hand",
       "player": "p2",
       "cards": [
-        "sakura-no-tan"
+        "momiji-no-tan"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p2",
+      "cards": [
+        "momiji-no-tan",
+        "momiji-no-kasu-1"
+      ],
+      "from": "hand.p2",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p2",
+      "cards": [
+        "momiji-no-tan",
+        "momiji-no-kasu-1"
+      ],
+      "from": "staged",
+      "to": "collection.p2"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "susuki-ni-kari"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "susuki-ni-kari"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "susuki-no-kasu-2"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "susuki-no-kasu-2",
+        "susuki-ni-kari"
+      ],
+      "from": "hand.p1",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "susuki-no-kasu-2",
+        "susuki-ni-kari"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "ayame-no-tan"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "match",
+      "player": "p1",
+      "cards": [
+        "ayame-no-tan",
+        "ayame-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "capture-to-collection",
+      "player": "p1",
+      "cards": [
+        "ayame-no-tan",
+        "ayame-no-kasu-2"
+      ],
+      "from": "staged",
+      "to": "collection.p1"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "sakura-no-kasu-2"
       ],
       "from": "hand.p2",
       "to": "field"
@@ -2472,36 +2263,79 @@
       "type": "draw-from-deck",
       "player": "p2",
       "cards": [
-        "yanagi-no-kasu"
+        "matsu-no-kasu-2"
       ],
       "from": "deck",
       "to": "staged"
     },
     {
-      "type": "match",
+      "type": "discard",
       "player": "p2",
       "cards": [
-        "yanagi-no-kasu",
-        "yanagi-no-tan"
+        "matsu-no-kasu-2"
       ],
       "from": "deck",
-      "to": "staged"
-    },
-    {
-      "type": "capture-to-collection",
-      "player": "p2",
-      "cards": [
-        "yanagi-no-kasu",
-        "yanagi-no-tan"
-      ],
-      "from": "staged",
-      "to": "collection.p2"
+      "to": "field"
     },
     {
       "type": "play-from-hand",
       "player": "p1",
       "cards": [
-        "sakura-no-kasu-1"
+        "yanagi-no-kasu"
+      ],
+      "from": "hand.p1",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p1",
+      "cards": [
+        "botan-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p1",
+      "cards": [
+        "botan-no-kasu-1"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p2",
+      "cards": [
+        "kiku-no-kasu-2"
+      ],
+      "from": "hand.p2",
+      "to": "field"
+    },
+    {
+      "type": "draw-from-deck",
+      "player": "p2",
+      "cards": [
+        "momiji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "staged"
+    },
+    {
+      "type": "discard",
+      "player": "p2",
+      "cards": [
+        "momiji-no-kasu-2"
+      ],
+      "from": "deck",
+      "to": "field"
+    },
+    {
+      "type": "play-from-hand",
+      "player": "p1",
+      "cards": [
+        "momiji-ni-shika"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -2510,8 +2344,8 @@
       "type": "match",
       "player": "p1",
       "cards": [
-        "sakura-no-kasu-1",
-        "sakura-no-tan"
+        "momiji-ni-shika",
+        "momiji-no-kasu-2"
       ],
       "from": "hand.p1",
       "to": "staged"
@@ -2520,8 +2354,8 @@
       "type": "capture-to-collection",
       "player": "p1",
       "cards": [
-        "sakura-no-kasu-1",
-        "sakura-no-tan"
+        "momiji-ni-shika",
+        "momiji-no-kasu-2"
       ],
       "from": "staged",
       "to": "collection.p1"
@@ -2530,7 +2364,7 @@
       "type": "draw-from-deck",
       "player": "p1",
       "cards": [
-        "fuji-no-tan"
+        "kiri-no-kasu-3"
       ],
       "from": "deck",
       "to": "staged"
@@ -2539,8 +2373,8 @@
       "type": "match",
       "player": "p1",
       "cards": [
-        "fuji-no-tan",
-        "fuji-ni-kakku"
+        "kiri-no-kasu-3",
+        "kiri-no-kasu-2"
       ],
       "from": "deck",
       "to": "staged"
@@ -2549,8 +2383,8 @@
       "type": "capture-to-collection",
       "player": "p1",
       "cards": [
-        "fuji-no-tan",
-        "fuji-ni-kakku"
+        "kiri-no-kasu-3",
+        "kiri-no-kasu-2"
       ],
       "from": "staged",
       "to": "collection.p1"
@@ -2559,32 +2393,28 @@
       "type": "yaku-completed",
       "player": "p1",
       "yaku": [
-        "aka-tan",
-        "tan-zaku",
         "tane-zaku"
       ],
-      "score": 7,
+      "score": 1,
       "cards": [
-        "kiri-no-kasu-2",
+        "kiri-no-kasu-1",
         "kiri-ni-ho-oh",
-        "hagi-no-kasu-1",
-        "hagi-ni-inoshishi",
-        "yanagi-ni-ono-no-toufuu",
         "yanagi-ni-tsubame",
-        "matsu-no-kasu-2",
-        "matsu-no-tan",
-        "momiji-no-kasu-1",
-        "momiji-ni-shika",
+        "yanagi-no-tan",
+        "kiku-no-kasu-1",
+        "kiku-no-tan",
+        "ayame-no-kasu-1",
+        "ayame-ni-yatsuhashi",
+        "botan-ni-chou",
+        "botan-no-kasu-2",
         "susuki-no-kasu-2",
         "susuki-ni-kari",
-        "ume-no-tan",
-        "ume-no-kasu-2",
-        "kiku-no-kasu-2",
-        "kiku-no-tan",
-        "sakura-no-kasu-1",
-        "sakura-no-tan",
-        "fuji-no-tan",
-        "fuji-ni-kakku"
+        "ayame-no-tan",
+        "ayame-no-kasu-2",
+        "momiji-ni-shika",
+        "momiji-no-kasu-2",
+        "kiri-no-kasu-3",
+        "kiri-no-kasu-2"
       ]
     },
     {
@@ -2595,7 +2425,7 @@
     {
       "type": "round-end",
       "winner": "p1",
-      "score": 7,
+      "score": 1,
       "reason": "stop"
     }
   ],
@@ -2603,7 +2433,25 @@
     {
       "round": 1,
       "winner": "p1",
-      "score": 6,
+      "score": 7,
+      "completedYaku": [
+        {
+          "name": "ame-shikou",
+          "cards": [
+            "matsu-ni-tsuru",
+            "susuki-ni-tsuki",
+            "kiri-ni-ho-oh",
+            "yanagi-ni-ono-no-toufuu"
+          ],
+          "points": 7
+        }
+      ],
+      "reason": "stop"
+    },
+    {
+      "round": 2,
+      "winner": "p1",
+      "score": 5,
       "completedYaku": [
         {
           "name": "ao-tan",
@@ -2613,60 +2461,6 @@
             "momiji-no-tan"
           ],
           "points": 5
-        },
-        {
-          "name": "tan-zaku",
-          "cards": [
-            "matsu-no-tan",
-            "hagi-no-tan",
-            "botan-no-tan",
-            "kiku-no-tan",
-            "momiji-no-tan"
-          ],
-          "points": 1
-        }
-      ],
-      "reason": "stop"
-    },
-    {
-      "round": 2,
-      "winner": "p2",
-      "score": 14,
-      "completedYaku": [
-        {
-          "name": "hanami-zake",
-          "cards": [
-            "sakura-ni-maku",
-            "kiku-ni-sakazuki"
-          ],
-          "points": 5
-        },
-        {
-          "name": "tan-zaku",
-          "cards": [
-            "ume-no-tan",
-            "sakura-no-tan",
-            "botan-no-tan",
-            "kiku-no-tan",
-            "yanagi-no-tan"
-          ],
-          "points": 1
-        },
-        {
-          "name": "kasu",
-          "cards": [
-            "sakura-no-kasu-1",
-            "sakura-no-kasu-2",
-            "ayame-no-kasu-1",
-            "ayame-no-kasu-2",
-            "botan-no-kasu-1",
-            "botan-no-kasu-2",
-            "kiku-no-kasu-1",
-            "kiku-no-kasu-2",
-            "kiri-no-kasu-1",
-            "kiri-no-kasu-2"
-          ],
-          "points": 1
         }
       ],
       "reason": "stop"
@@ -2674,33 +2468,13 @@
     {
       "round": 3,
       "winner": "p1",
-      "score": 7,
+      "score": 1,
       "completedYaku": [
-        {
-          "name": "aka-tan",
-          "cards": [
-            "matsu-no-tan",
-            "ume-no-tan",
-            "sakura-no-tan"
-          ],
-          "points": 5
-        },
-        {
-          "name": "tan-zaku",
-          "cards": [
-            "matsu-no-tan",
-            "ume-no-tan",
-            "sakura-no-tan",
-            "fuji-no-tan",
-            "kiku-no-tan"
-          ],
-          "points": 1
-        },
         {
           "name": "tane-zaku",
           "cards": [
-            "hagi-ni-inoshishi",
-            "fuji-ni-kakku",
+            "ayame-ni-yatsuhashi",
+            "botan-ni-chou",
             "susuki-ni-kari",
             "momiji-ni-shika",
             "yanagi-ni-tsubame"
@@ -2712,7 +2486,7 @@
     }
   ],
   "scores": {
-    "p1": 29,
-    "p2": 31
+    "p1": 43,
+    "p2": 17
   }
 }

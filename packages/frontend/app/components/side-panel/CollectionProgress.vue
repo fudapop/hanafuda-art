@@ -325,7 +325,7 @@ import {
   XCircleIcon,
 } from '@heroicons/vue/20/solid'
 import { useStorage } from '@vueuse/core'
-import type { CardName } from '~/utils/cards'
+import { CARDS, type CardName } from '~/utils/cards'
 import { type Yaku, teyaku, viewingYaku } from '~/utils/yaku'
 import { useCardStore } from '~~/stores/cardStore'
 import { useConfigStore } from '~~/stores/configStore'
@@ -339,11 +339,13 @@ const cardArray = computed(() => {
   return (arrangement?.orderByName ?? Array.from(cardMap.value.keys())) as CardName[]
 })
 const cardsByMonth = computed(() => {
-  const arr: CardName[][] = []
-  Array.from({ length: 12 }).forEach((_, i) => {
-    arr.push(cardArray.value.slice(i * 4, i * 4 + 4))
-  })
-  return arr
+  const months: CardName[][] = Array.from({ length: 12 }, () => [])
+  for (const cardName of cardArray.value) {
+    const month = CARDS[cardName]?.month
+    if (!month) continue
+    months[month - 1]!.push(cardName)
+  }
+  return months
 })
 const cardsByType = computed(() =>
   Object.entries({
@@ -360,6 +362,8 @@ const { t, locale } = useI18n()
 
 const getMonthName = (n: number) => {
   const d = new Date()
+  // Pin the day so a 31st cannot overflow into the next month.
+  d.setDate(1)
   d.setMonth(n)
   return d.toLocaleString(locale.value, {
     month: 'long',

@@ -4,7 +4,7 @@
  * Card data, bright/ribbon/animal/chaff/month checks, and teyaku come from
  * `@fudapop/hanafuda-js`. Viewing rules, limited/none options, sake-cup wild,
  * tsuki-fuda month cards, and the mutable `YAKU` table stay on hanafuda-art
- * behavior. See the package README for every override.
+ * behavior. See the package README for every remaining override.
  */
 
 import { createCollection } from '@fudapop/hanafuda-js/core'
@@ -451,8 +451,8 @@ export function checkAll(
     const name = result.name as YakuName
     if (teyaku.has(name)) continue
     if (excludeViewingYaku && viewingYaku.has(name)) continue
-    // hanafuda-js ame-shikou scores rain + any 2 other brights; hanafuda-art
-    // requires rain + 3 others. Confirm every lib hit against the current table.
+    // Confirm every library hit against the hanafuda-art yaku table so points
+    // stay on the live scoring rules.
     const confirmed = YAKU[name]?.check(collection) ?? 0
     if (confirmed) pointsByName.set(name, confirmed)
   }

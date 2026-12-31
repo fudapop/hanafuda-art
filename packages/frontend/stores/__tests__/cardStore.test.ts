@@ -1,5 +1,6 @@
 import { beforeEach, it, describe, expect } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
+import { CARDS, type CardName } from '~/utils/cards'
 import { useCardStore } from '../cardStore'
 
 describe('CardStore', () => {
@@ -61,6 +62,49 @@ describe('CardStore', () => {
       expect(store.field).toHaveProperty('size', 7)
       expect(store.collection.p1).toHaveProperty('size', 2)
       expect(store.integrityCheck).toBe(true)
+    })
+  })
+
+  describe('saved games and multiplayer snapshots', () => {
+    it('loads Japanese card names from an in-progress snapshot after the deck reorder', async () => {
+      const store = useCardStore()
+      const snapshot = {
+        hand: {
+          p1: ['fuji-ni-kakku', 'ayame-ni-yatsuhashi', 'matsu-ni-tsuru'] as CardName[],
+          p2: ['hagi-ni-inoshishi', 'botan-ni-chou'] as CardName[],
+        },
+        collection: {
+          p1: ['sakura-ni-maku'] as CardName[],
+          p2: ['susuki-ni-tsuki'] as CardName[],
+        },
+        field: ['ume-ni-uguisu', 'kiku-ni-sakazuki'] as CardName[],
+        deck: ['momiji-ni-shika', 'yanagi-ni-ono-no-toufuu', 'kiri-ni-ho-oh'] as CardName[],
+        staged: [] as CardName[],
+      }
+
+      store.$patch((state) => {
+        state.hand.p1 = new Set(snapshot.hand.p1)
+        state.hand.p2 = new Set(snapshot.hand.p2)
+        state.collection.p1 = new Set(snapshot.collection.p1)
+        state.collection.p2 = new Set(snapshot.collection.p2)
+        state.field = new Set(snapshot.field)
+        state.deck = new Set(snapshot.deck)
+        state.staged = new Set(snapshot.staged)
+      })
+
+      const exported = await store.exportSerializedState(undefined, 'snapshot-game')
+      store.reset()
+      const loaded = await store.importSerializedState(exported, undefined, 'snapshot-game')
+
+      expect(loaded).toBe(true)
+      expect([...store.hand.p1]).toEqual(snapshot.hand.p1)
+      expect([...store.hand.p2]).toEqual(snapshot.hand.p2)
+      expect([...store.collection.p1]).toEqual(snapshot.collection.p1)
+      expect([...store.field]).toEqual(snapshot.field)
+      expect([...store.deck]).toEqual(snapshot.deck)
+      expect(CARDS['fuji-ni-kakku']?.month).toBe(4)
+      expect(CARDS['ayame-ni-yatsuhashi']?.month).toBe(5)
+      expect(CARDS['hagi-ni-inoshishi']?.month).toBe(7)
     })
   })
 

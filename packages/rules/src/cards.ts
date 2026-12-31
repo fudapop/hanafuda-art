@@ -2,8 +2,8 @@
  * Card primitives for hanafuda-art, backed by `@fudapop/hanafuda-js`.
  *
  * Names stay the Japanese romanizations used in saves, Firestore snapshots,
- * and R2 asset paths. `DECK` keeps the current hanafuda-art order so seeded
- * shuffles match recorded games. Card type `plain` is the hanafuda-art name
+ * and R2 asset paths. `DECK` is calendar month order, matching
+ * `@fudapop/hanafuda-js`. Card type `plain` is the hanafuda-art name
  * for hanafuda-js `chaff`.
  */
 
@@ -15,7 +15,7 @@ import {
 } from '@fudapop/hanafuda-js/core'
 import { shuffleWith } from './rng'
 
-/** Current hanafuda-art deck order, including `card-back` only as a name union. */
+/** Calendar-month deck order, including `card-back` only as a name union. */
 export const DECK = [
   'matsu-ni-tsuru',
   'matsu-no-tan',
@@ -29,22 +29,22 @@ export const DECK = [
   'sakura-no-tan',
   'sakura-no-kasu-1',
   'sakura-no-kasu-2',
-  'ayame-ni-yatsuhashi',
-  'ayame-no-tan',
-  'ayame-no-kasu-1',
-  'ayame-no-kasu-2',
-  'hagi-ni-inoshishi',
-  'hagi-no-tan',
-  'hagi-no-kasu-1',
-  'hagi-no-kasu-2',
-  'botan-ni-chou',
-  'botan-no-tan',
-  'botan-no-kasu-1',
-  'botan-no-kasu-2',
   'fuji-ni-kakku',
   'fuji-no-tan',
   'fuji-no-kasu-1',
   'fuji-no-kasu-2',
+  'ayame-ni-yatsuhashi',
+  'ayame-no-tan',
+  'ayame-no-kasu-1',
+  'ayame-no-kasu-2',
+  'botan-ni-chou',
+  'botan-no-tan',
+  'botan-no-kasu-1',
+  'botan-no-kasu-2',
+  'hagi-ni-inoshishi',
+  'hagi-no-tan',
+  'hagi-no-kasu-1',
+  'hagi-no-kasu-2',
   'susuki-ni-tsuki',
   'susuki-ni-kari',
   'susuki-no-kasu-1',
@@ -170,7 +170,7 @@ export function matchByMonth(cards: CardName[], matching: CardName): CardName[] 
 }
 
 /**
- * Unseeded shuffle used by the live table. Same algorithm as `shuffleWith`.
+ * Unseeded Fisher-Yates shuffle used by the live table. Same algorithm as `shuffleWith`.
  *
  * @param deck - Cards to shuffle
  * @returns New shuffled array

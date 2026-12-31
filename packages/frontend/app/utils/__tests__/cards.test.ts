@@ -1,5 +1,5 @@
 import { it, describe, expect } from 'vitest'
-import { CARDS, shuffle, type CardName, sortByType, matchByMonth } from '../cards'
+import { CARDS, DECK, shuffle, type CardName, sortByType, matchByMonth } from '../cards'
 
 describe('CARDS', () => {
   it('has 48 values', () => {
@@ -14,6 +14,14 @@ describe('CARDS', () => {
   it('has 12 suits', () => {
     const suits = new Set([...Object.values(CARDS)].map((card) => card.month))
     expect(suits.size).toBe(12)
+  })
+})
+
+describe('DECK', () => {
+  it('lists April wisteria before May iris', () => {
+    expect(DECK.indexOf('fuji-ni-kakku')).toBeLessThan(DECK.indexOf('ayame-ni-yatsuhashi'))
+    expect(CARDS['fuji-ni-kakku']?.month).toBe(4)
+    expect(CARDS['ayame-ni-yatsuhashi']?.month).toBe(5)
   })
 })
 

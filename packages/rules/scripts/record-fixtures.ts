@@ -158,7 +158,7 @@ writeFileSync(
   join(fixturesDir, 'index.json'),
   `${JSON.stringify(
     {
-      generatedFrom: 'current hanafuda-art rules',
+      generatedFrom: 'current hanafuda-art rules (calendar deck, Fisher-Yates)',
       fixtures: written.map((fixture) => ({
         id: fixture.id,
         seed: fixture.seed,

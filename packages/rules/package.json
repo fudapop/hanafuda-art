@@ -19,7 +19,7 @@
     "record-fixtures": "node --experimental-strip-types scripts/record-fixtures.ts"
   },
   "dependencies": {
-    "@fudapop/hanafuda-js": "^0.4.0"
+    "@fudapop/hanafuda-js": "^0.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
