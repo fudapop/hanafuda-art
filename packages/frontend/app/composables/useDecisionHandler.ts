@@ -1,6 +1,7 @@
 import { storeToRefs } from 'pinia'
 import { useGameDataStore } from '~~/stores/gameDataStore'
 import { usePlayerStore, type PlayerKey } from '~~/stores/playerStore'
+import { useRulesStore } from '~~/stores/rulesStore'
 
 const watcher = ref()
 
@@ -19,10 +20,17 @@ export const useDecisionHandler = () => {
   const decisionIsPending = computed(() => decision.value === 'pending')
 
   const koikoiIsCalled = computed(() => decision.value === 'koikoi')
+  const applyDecision = (choice: 'stop' | 'koi-koi') => {
+    const isMultiplayerGame = useState('is-multiplayer-game', () => false)
+    if (isMultiplayerGame.value) return
+    useRulesStore().apply({ type: 'decide', choice })
+  }
+
   const callKoikoi = () => {
     calledBy.value = ps.activePlayer.id
     decision.value = 'koikoi'
     ds.logPlayerAction(ps.activePlayer.id, 'koi-koi')
+    applyDecision('koi-koi')
   }
 
   const callKoikoiFor = async (player: PlayerKey) => {
@@ -41,6 +49,7 @@ export const useDecisionHandler = () => {
     calledBy.value = ps.activePlayer.id
     decision.value = 'stop'
     ds.logPlayerAction(ps.activePlayer.id, 'stop')
+    applyDecision('stop')
   }
 
   const noCalls = computed(() => decision.value === null)

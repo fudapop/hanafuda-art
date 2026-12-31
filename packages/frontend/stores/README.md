@@ -26,6 +26,17 @@ cardStore.collectCards('p1')             // Collect staged cards
 - Integrity checking (48-card deck consistency)
 - Hash-based serialization for anti-tampering
 
+#### 📜 [rulesStore.ts](./rulesStore.ts)
+**Purpose**: Single-player `@hanafuda/rules` session
+
+Holds serializable rules state and the latest `moves` list (`deal`, `play-from-hand`, `draw-from-deck`, `capture-to-collection`, and the rest). The current table still presents cards through `cardStore`. Multiplayer keeps the previous store path.
+
+```typescript
+const rules = useRulesStore()
+rules.captureDeal()
+rules.apply({ type: 'play', card: 'matsu-ni-tsuru' })
+```
+
 #### 🎯 [gameDataStore.ts](./gameDataStore.ts) 
 **Purpose**: Game flow coordination and progression
 

@@ -1,6 +1,8 @@
 <template>
   <GameLayout>
+    <NextGameTable v-if="nextTableEnabled" />
     <GameBoard
+      v-else
       :show-loader="showLoader"
       :field-enabled="players[selfKey].isActive && !!selectedCard"
       @completed="handleCompletion"
@@ -98,6 +100,7 @@ const { roundOver, gameOver, turnCounter, exhaustedDraw } = storeToRefs(ds)
 
 const { useSelectedCard } = useCardHandler()
 const selectedCard = useSelectedCard()
+const { nextTableEnabled } = useNextTable()
 
 const { opponentPlay, useOpponent } = useAutoplay()
 const autoOpponent: Ref<boolean> = useOpponent()
