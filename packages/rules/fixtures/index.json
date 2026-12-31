@@ -1,0 +1,181 @@
+{
+  "generatedFrom": "current hanafuda-art rules",
+  "fixtures": [
+    {
+      "id": "normal-win",
+      "seed": 1,
+      "covers": [
+        "normal-win",
+        "koi-koi"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "allow",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 3
+    },
+    {
+      "id": "koi-koi-call",
+      "seed": 1,
+      "covers": [
+        "koi-koi",
+        "normal-win"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "allow",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 3
+    },
+    {
+      "id": "double-over-seven",
+      "seed": 1,
+      "covers": [
+        "double-over-seven",
+        "normal-win",
+        "koi-koi"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "allow",
+        "double": true,
+        "wild": false
+      },
+      "rounds": 3
+    },
+    {
+      "id": "sake-cup-wild",
+      "seed": 1,
+      "covers": [
+        "sake-cup",
+        "normal-win",
+        "koi-koi"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "allow",
+        "double": false,
+        "wild": true
+      },
+      "rounds": 3
+    },
+    {
+      "id": "teyaku-hand",
+      "seed": 13,
+      "covers": [
+        "teyaku-hand",
+        "normal-win",
+        "koi-koi"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "allow",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 3
+    },
+    {
+      "id": "teyaku-field-redeal",
+      "seed": 3,
+      "covers": [
+        "teyaku-field",
+        "normal-win",
+        "koi-koi"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "allow",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 3
+    },
+    {
+      "id": "tsuki-fuda",
+      "seed": 1,
+      "covers": [
+        "tsuki-fuda",
+        "normal-win",
+        "koi-koi"
+      ],
+      "options": {
+        "rounds": 12,
+        "viewings": "allow",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 12
+    },
+    {
+      "id": "hand-exhaustion-draw",
+      "seed": 7,
+      "covers": [
+        "exhaustion",
+        "normal-win",
+        "koi-koi"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "allow",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 3
+    },
+    {
+      "id": "koi-koi-then-exhaustion-draw",
+      "seed": 7,
+      "covers": [
+        "koi-koi",
+        "exhaustion",
+        "koi-koi-exhaustion-draw",
+        "normal-win"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "allow",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 3
+    },
+    {
+      "id": "viewings-none",
+      "seed": 1,
+      "covers": [
+        "viewings-none",
+        "normal-win",
+        "koi-koi",
+        "exhaustion"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "none",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 3
+    },
+    {
+      "id": "viewings-limited",
+      "seed": 1,
+      "covers": [
+        "viewings-limited",
+        "normal-win",
+        "koi-koi"
+      ],
+      "options": {
+        "rounds": 3,
+        "viewings": "limited",
+        "double": false,
+        "wild": false
+      },
+      "rounds": 3
+    }
+  ]
+}
