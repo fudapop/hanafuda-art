@@ -2,6 +2,8 @@
 
 ## Recent changes
 
+- **Fairer shuffle**: Deals now use an unbiased shuffle, so every card is equally likely to land in any position.
+
 ## [2026.12.1] - 2026-12-13
 
 - **Show Table**: Peeking at the table from the results screen no longer freezes the game, and the results come back when the round ends.
