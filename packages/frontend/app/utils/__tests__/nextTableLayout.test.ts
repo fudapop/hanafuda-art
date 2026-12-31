@@ -52,4 +52,52 @@ describe('next table layout', () => {
     expect(pose?.zone).toBe('collection-self')
     expect(poses).toHaveLength(48)
   })
+
+  it('keeps a revealed draw face-up when hydration leaves it in the deck', () => {
+    const drawn = DECK[24] as CardName
+    const poses = layoutTableCards({
+      width: 390,
+      height: 720,
+      cardHeight: 64,
+      self: 'p1',
+      state: {
+        hands: { p1: hand(0), p2: hand(8) },
+        field: DECK.slice(16, 24) as CardName[],
+        deck: DECK.slice(24) as CardName[],
+        collections: { p1: [], p2: [] },
+        staged: [],
+        selected: drawn,
+      },
+    })
+
+    const pose = poses.find((item) => item.card === drawn)
+    expect(pose?.faceUp).toBe(true)
+    expect(pose?.zone).toBe('field')
+  })
+
+  it('keeps every card inside a narrow board', () => {
+    const width = 320
+    const height = 560
+    const poses = layoutTableCards({
+      width,
+      height,
+      cardHeight: 140,
+      self: 'p1',
+      state: {
+        hands: { p1: hand(0), p2: hand(8) },
+        field: DECK.slice(16, 24) as CardName[],
+        deck: DECK.slice(24) as CardName[],
+        collections: { p1: [DECK[0] as CardName], p2: [DECK[8] as CardName] },
+        staged: [],
+        selected: null,
+      },
+    })
+
+    for (const pose of poses) {
+      expect(pose.x).toBeGreaterThanOrEqual(0)
+      expect(pose.y).toBeGreaterThanOrEqual(0)
+      expect(pose.x).toBeLessThan(width)
+      expect(pose.y).toBeLessThan(height)
+    }
+  })
 })

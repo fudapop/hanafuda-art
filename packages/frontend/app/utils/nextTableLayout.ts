@@ -37,6 +37,10 @@ function cardWidth(cardHeight: number) {
   return cardHeight * (2 / 3)
 }
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), Math.max(min, max))
+}
+
 function row(
   cards: CardName[],
   originX: number,
@@ -64,22 +68,30 @@ function row(
  */
 export function layoutTableCards(input: TableLayoutInput): CardPose[] {
   const opponent: PlayerKey = input.self === 'p1' ? 'p2' : 'p1'
-  const height = Math.max(input.cardHeight, 36)
+  const boardW = Math.max(input.width, 1)
+  const boardH = Math.max(input.height, 1)
+  const height = Math.min(
+    Math.max(input.cardHeight, 28),
+    Math.max(28, boardH / 5),
+    Math.max(28, (boardW - 16) / 4),
+  )
   const width = cardWidth(height)
-  const boardW = Math.max(input.width, width * 6)
-  const boardH = Math.max(input.height, height * 4)
-  const bottomInset = 88
+  const bottomInset = Math.min(88, boardH * 0.18)
   const playBottom = boardH - bottomInset
   const poses = new Map<CardName, CardPose>()
 
   const place = (pose: CardPose) => {
-    poses.set(pose.card, pose)
+    poses.set(pose.card, {
+      ...pose,
+      x: clamp(pose.x, 0, boardW - width),
+      y: clamp(pose.y, 0, boardH - height),
+    })
   }
 
   const oppHand = input.state.hands[opponent]
   const selfHand = input.state.hands[input.self]
-  const oppGap = Math.min(width * 0.55, (boardW - width) / Math.max(oppHand.length, 1))
-  const selfGap = Math.min(width * 0.72, (boardW - width) / Math.max(selfHand.length, 1))
+  const oppGap = Math.min(width * 0.55, (boardW - width - 16) / Math.max(oppHand.length, 1))
+  const selfGap = Math.min(width * 0.72, (boardW - width - 16) / Math.max(selfHand.length, 1))
   const oppOrigin = Math.max(8, (boardW - (oppGap * Math.max(oppHand.length - 1, 0) + width)) / 2)
   const selfOrigin = Math.max(8, (boardW - (selfGap * Math.max(selfHand.length - 1, 0) + width)) / 2)
 
@@ -88,11 +100,11 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
 
   const field = input.state.field
   const cols = boardW < 520 ? 4 : 6
-  const fieldGapX = width + 6
+  const fieldGapX = Math.min(width + 6, (boardW - width - 16) / Math.max(cols, 1))
   const fieldGapY = height * 0.62
   const fieldWidth = Math.min(cols, Math.max(field.length, 1)) * fieldGapX
-  const fieldOriginX = Math.max(width + 16, (boardW - fieldWidth) / 2)
-  const fieldOriginY = Math.max(height + 16, boardH * 0.34)
+  const fieldOriginX = Math.max(8, (boardW - fieldWidth) / 2)
+  const fieldOriginY = Math.max(height + 12, boardH * 0.32)
   field.forEach((card, index) => {
     const col = index % cols
     const rowIndex = Math.floor(index / cols)
@@ -106,14 +118,15 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
     })
   })
 
-  const loose = [...input.state.staged]
-  if (input.state.selected && !loose.includes(input.state.selected)) loose.push(input.state.selected)
+  const revealed = new Set<CardName>(input.state.staged)
+  if (input.state.selected) revealed.add(input.state.selected)
+  const loose = [...revealed]
   loose.forEach((card, index) => {
     if (poses.has(card)) return
     place({
       card,
       zone: 'field',
-      x: Math.min(boardW - width - 8, fieldOriginX + field.length * 8 + index * (width + 8)),
+      x: fieldOriginX + index * (width + 8),
       y: Math.max(8, fieldOriginY - height * 0.35),
       z: 30 + index,
       faceUp: true,
@@ -121,6 +134,7 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
   })
 
   input.state.deck.forEach((card, index) => {
+    if (revealed.has(card) || poses.has(card)) return
     place({
       card,
       zone: 'deck',
@@ -140,7 +154,7 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
           card,
           zone,
           x: right
-            ? Math.max(12, boardW - (4 - pileIndex) * (width * 0.55 + 8) + index * 3)
+            ? boardW - (4 - pileIndex) * (width * 0.55 + 8) + index * 3
             : 12 + pileIndex * (width * 0.7 + 10) + index * 3,
           y: top + index * 2,
           z: 2 + pileIndex * 10 + index,

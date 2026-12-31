@@ -147,7 +147,8 @@ import type { CompletionEvent } from '~/components/play-area/CollectionArea.vue'
 import { useCardDesign } from '~/composables/useCardDesign'
 import { useCardHandler } from '~/composables/useCardHandler'
 import { cardLabel, layoutTableCards, type CardPose } from '~/utils/nextTableLayout'
-import { checkAll, getCompleted, type CompletedYaku } from '~/utils/yaku'
+import { checkAll, getCompleted, YAKU, type YakuName } from '~/utils/yaku'
+import type { PlayerKey } from '~~/stores/playerStore'
 import { useCardStore } from '~~/stores/cardStore'
 import { useConfigStore } from '~~/stores/configStore'
 import { useGameDataStore } from '~~/stores/gameDataStore'
@@ -313,31 +314,51 @@ watch(isDrawPhase, () => {
   }
 })
 
-let lastCompleted: CompletedYaku['name'][] = []
+const lastCompleted: Record<PlayerKey, Set<string>> = {
+  p1: new Set(),
+  p2: new Set(),
+}
+
+const tagCompleted = (player: PlayerKey, yakuList: YakuName[]) =>
+  yakuList.map((yaku) => {
+    if (yaku === 'kasu' || yaku === 'tan-zaku' || yaku === 'tane-zaku') {
+      const extra = YAKU[yaku].find(cs.collection[player]).length - YAKU[yaku].numRequired
+      return `${yaku}+${extra}`
+    }
+    return yaku
+  })
+
+const checkPlayerYaku = (player: PlayerKey) => {
+  if (ds.roundOver) return
+  config.applyWildCardOption()
+  const collection = cs.collection[player]
+  const { score, completed } = checkAll(collection, config.allowViewingsYaku === 'none')
+  const newCompleted = config.applyViewingsOption(completed)
+  const tagged = tagCompleted(player, newCompleted)
+  if (!tagged.length || tagged.every((name) => lastCompleted[player].has(name))) return
+  lastCompleted[player] = new Set(tagged)
+  emit('completed', {
+    player,
+    score: config.applyDoubleScoreOption(score),
+    completedYaku: getCompleted(collection, newCompleted),
+  })
+}
+
 watch(
-  () => [...cs.collection[selfKey.value], ...cs.collection[opponentKey.value]].join(','),
-  () => {
-    if (ds.roundOver) return
-    const player = ps.activePlayer.id
-    config.applyWildCardOption()
-    const collection = cs.collection[player]
-    const { score, completed } = checkAll(collection, config.allowViewingsYaku === 'none')
-    const newCompleted = config.applyViewingsOption(completed)
-    if (!newCompleted.length) return
-    if (newCompleted.every((name) => lastCompleted.includes(name))) return
-    lastCompleted = [...newCompleted]
-    emit('completed', {
-      player,
-      score: config.applyDoubleScoreOption(score),
-      completedYaku: getCompleted(collection, newCompleted),
-    })
-  },
+  () => [...cs.collection.p1].join(','),
+  () => checkPlayerYaku('p1'),
+)
+watch(
+  () => [...cs.collection.p2].join(','),
+  () => checkPlayerYaku('p2'),
 )
 
 watch(
   () => ds.roundOver,
   (over) => {
-    if (over) lastCompleted = []
+    if (!over) return
+    lastCompleted.p1.clear()
+    lastCompleted.p2.clear()
   },
 )
 

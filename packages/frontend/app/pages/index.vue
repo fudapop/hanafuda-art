@@ -1,7 +1,7 @@
 <template>
   <GameLayout>
     <NextGameTable
-      v-if="nextTableEnabled"
+      v-if="nextTableEnabled && !isMultiplayerGame"
       @completed="handleCompletion"
     />
     <GameBoard
