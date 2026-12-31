@@ -88,10 +88,28 @@ export type PresenceComposable = {
   formatOfflineDuration: () => string | null
 }
 
+// Session state is module-scoped so initialize, status updates, and cleanup
+// share one presence session even when callers use separate composable instances.
+let rtdb: Database | null = null
+let currentGameId: string | null = null
+let presenceActive = false
+let sessionGeneration = 0
+let pendingCleanup: Promise<void> | null = null
+let connectedUnsubscribe: Unsubscribe | null = null
+let opponentUnsubscribe: Unsubscribe | null = null
+let keepaliveUnsubscribe: Unsubscribe | null = null
+
+const stopPresenceListeners = () => {
+  connectedUnsubscribe?.()
+  opponentUnsubscribe?.()
+  keepaliveUnsubscribe?.()
+  connectedUnsubscribe = null
+  opponentUnsubscribe = null
+  keepaliveUnsubscribe = null
+}
+
 export const usePresence = (): PresenceComposable => {
   const { current: currentProfile } = useProfile()
-
-  let rtdb: Database | null = null
 
   // Use global state for presence (shared across all components)
   const opponentPresence = useState<PresenceState>('opponent-presence', () => ({
@@ -100,11 +118,6 @@ export const usePresence = (): PresenceComposable => {
     lastSeen: null,
     currentGameId: null,
   }))
-
-  const connectedUnsubscribe = ref<Unsubscribe | null>(null)
-  const opponentUnsubscribe = ref<Unsubscribe | null>(null)
-  const keepaliveUnsubscribe = ref<Unsubscribe | null>(null)
-  const currentGameId = ref<string | null>(null)
 
   const isOpponentOnline = computed(() => opponentPresence.value.state === 'online')
   const isOpponentPlaying = computed(() => opponentPresence.value.state === 'playing')
@@ -163,13 +176,22 @@ export const usePresence = (): PresenceComposable => {
       return
     }
 
-    currentGameId.value = gameId
+    // Finish any in-flight cleanup before publishing a replacement session.
+    if (pendingCleanup) {
+      await pendingCleanup
+    }
+
+    // Replace any previous session listeners without writing a stray offline row.
+    stopPresenceListeners()
+    sessionGeneration += 1
+    presenceActive = true
+    currentGameId = gameId
     const db = initRTDB()
     const userStatusRef = dbRef(db, `presence/${uid}`)
     const connectedRef = dbRef(db, '.info/connected')
 
     // Monitor connection status
-    connectedUnsubscribe.value = onValue(connectedRef, (snapshot) => {
+    connectedUnsubscribe = onValue(connectedRef, (snapshot) => {
       if (snapshot.val() === true) {
 
         // CRITICAL: Set onDisconnect FIRST (server acknowledges immediately)
@@ -200,7 +222,7 @@ export const usePresence = (): PresenceComposable => {
     // Keepalive for Android - prevents 60s disconnect
     // This empty listener keeps the connection active
     const keepaliveRef = dbRef(db, '.info/connected')
-    keepaliveUnsubscribe.value = onValue(keepaliveRef, () => {
+    keepaliveUnsubscribe = onValue(keepaliveRef, () => {
       // Intentionally empty - just keeps connection alive
     })
 
@@ -217,7 +239,7 @@ export const usePresence = (): PresenceComposable => {
     const db = initRTDB()
     const opponentRef = dbRef(db, `presence/${opponentUid}`)
 
-    opponentUnsubscribe.value = onValue(opponentRef, (snapshot) => {
+    opponentUnsubscribe = onValue(opponentRef, (snapshot) => {
       if (snapshot.exists()) {
         const data = snapshot.val()
 
@@ -245,7 +267,7 @@ export const usePresence = (): PresenceComposable => {
       }
     })
 
-    return opponentUnsubscribe.value
+    return opponentUnsubscribe
   }
 
   /**
@@ -253,7 +275,7 @@ export const usePresence = (): PresenceComposable => {
    */
   const setMyStatus = async (status: 'online' | 'playing'): Promise<void> => {
     const uid = currentProfile.value?.uid
-    if (!uid) {
+    if (!uid || !presenceActive) {
       return
     }
 
@@ -264,7 +286,7 @@ export const usePresence = (): PresenceComposable => {
       await update(userStatusRef, {
         state: status,
         lastSeen: serverTimestamp(),
-        currentGameId: currentGameId.value,
+        currentGameId,
       })
     } catch (error) {
       console.error('[Presence] Failed to update status:', error)
@@ -277,7 +299,7 @@ export const usePresence = (): PresenceComposable => {
    */
   const setMessage = async (message: string | null): Promise<void> => {
     const uid = currentProfile.value?.uid
-    if (!uid) {
+    if (!uid || !presenceActive) {
       return
     }
 
@@ -319,38 +341,56 @@ export const usePresence = (): PresenceComposable => {
    * Cleanup presence tracking
    */
   const cleanup = async (): Promise<void> => {
+    if (pendingCleanup) {
+      await pendingCleanup
+      return
+    }
+
     const uid = currentProfile.value?.uid
+    const shouldWriteOffline = presenceActive
+    const cleanupGeneration = sessionGeneration
+    presenceActive = false
 
-    // Write offline status before tearing down listeners to keep connection alive
-    const db = uid ? initRTDB() : null
-    if (uid && db) {
-      const userStatusRef = dbRef(db, `presence/${uid}`)
-      try {
-        await onDisconnect(userStatusRef).cancel()
-        await update(userStatusRef, {
-          state: 'offline',
-          lastSeen: serverTimestamp(),
-          currentGameId: null,
-        })
-      } catch (error) {
-        console.error('[Presence] Failed to mark offline:', error)
+    pendingCleanup = (async () => {
+      // Only multiplayer sessions write presence. A signed-in player leaving a
+      // single-player game must not create a stray RTDB row.
+      const db = uid && shouldWriteOffline ? initRTDB() : null
+      if (uid && db) {
+        const userStatusRef = dbRef(db, `presence/${uid}`)
+        try {
+          await onDisconnect(userStatusRef).cancel()
+          await update(userStatusRef, {
+            state: 'offline',
+            lastSeen: serverTimestamp(),
+            currentGameId: null,
+          })
+        } catch (error) {
+          console.error('[Presence] Failed to mark offline:', error)
+        }
       }
-    }
 
-    const listeners = [connectedUnsubscribe, opponentUnsubscribe, keepaliveUnsubscribe]
-    for (const listener of listeners) {
-      listener.value?.()
-      listener.value = null
-    }
+      // A newer session may have started after this cleanup finished waiting.
+      // Leave that session's listeners and game id alone.
+      if (sessionGeneration !== cleanupGeneration) {
+        return
+      }
 
-    // Reset state
-    currentGameId.value = null
-    opponentPresence.value = {
-      uid: '',
-      state: 'unknown',
-      lastSeen: null,
-      currentGameId: null,
-      message: null,
+      stopPresenceListeners()
+
+      currentGameId = null
+      opponentPresence.value = {
+        uid: '',
+        state: 'unknown',
+        lastSeen: null,
+        currentGameId: null,
+        message: null,
+      }
+    })()
+
+    try {
+      await pendingCleanup
+    } finally {
+      pendingCleanup = null
     }
   }
 

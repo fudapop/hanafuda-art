@@ -124,7 +124,6 @@ onMounted(() => {
     const { updateGameRecord } = useProfile()
     // Update game record properly through the exposed method
     await updateGameRecord(result, ds.scoreboard[selfKey.value])
-    ds.generateGameId()
   })
 })
 </script>
