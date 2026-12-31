@@ -1,5 +1,5 @@
 {
-  "generatedFrom": "current hanafuda-art rules",
+  "generatedFrom": "current hanafuda-art rules (calendar deck, Fisher-Yates)",
   "fixtures": [
     {
       "id": "normal-win",
@@ -33,7 +33,7 @@
     },
     {
       "id": "double-over-seven",
-      "seed": 1,
+      "seed": 2,
       "covers": [
         "double-over-seven",
         "normal-win",
@@ -45,7 +45,7 @@
         "double": true,
         "wild": false
       },
-      "rounds": 3
+      "rounds": 2
     },
     {
       "id": "sake-cup-wild",
@@ -65,7 +65,7 @@
     },
     {
       "id": "teyaku-hand",
-      "seed": 13,
+      "seed": 113,
       "covers": [
         "teyaku-hand",
         "normal-win",
@@ -81,11 +81,10 @@
     },
     {
       "id": "teyaku-field-redeal",
-      "seed": 3,
+      "seed": 72,
       "covers": [
         "teyaku-field",
-        "normal-win",
-        "koi-koi"
+        "normal-win"
       ],
       "options": {
         "rounds": 3,
@@ -113,7 +112,7 @@
     },
     {
       "id": "hand-exhaustion-draw",
-      "seed": 7,
+      "seed": 14,
       "covers": [
         "exhaustion",
         "normal-win",
@@ -129,7 +128,7 @@
     },
     {
       "id": "koi-koi-then-exhaustion-draw",
-      "seed": 7,
+      "seed": 24,
       "covers": [
         "koi-koi",
         "exhaustion",

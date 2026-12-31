@@ -1,9 +1,9 @@
 /**
  * Headless CPU vs CPU runner that plays the CURRENT hanafuda-art rules.
  *
- * Uses snapshots of the live frontend utils (cards.ts, yaku.ts) so Phase 0
- * fixtures capture today's behavior, including the biased shuffle and
- * CollectionArea scoring path. The committed fixtures remain the parity
+ * Uses snapshots of the live frontend utils (cards.ts, yaku.ts) so fixtures
+ * capture current dealing, including calendar deck order, Fisher-Yates, and
+ * the CollectionArea scoring path. The committed fixtures remain the parity
  * source of truth after the frontend switch.
  */
 

@@ -1,5 +1,5 @@
 /**
- * Seeded RNG and the current hanafuda-art shuffle.
+ * Seeded RNG and an unbiased Fisher-Yates shuffle.
  *
  * The live game still uses `Math.random`. Seeded play uses mulberry32 so a
  * fixture seed reproduces the same deal and CPU koi-koi rolls.
@@ -46,11 +46,10 @@ export function rngFromState(state: number): Rng {
 }
 
 /**
- * Shuffle with the current hanafuda-art algorithm.
+ * Unbiased Fisher-Yates shuffle.
  *
- * The live `shuffle` draws `Math.random() * (remaining - 1)`, so it never
- * selects the last remaining card until one card is left. Seeded deals keep
- * that behavior so fixtures stay aligned with recorded games.
+ * Walks from the end of the deck and swaps each card with a uniformly chosen
+ * earlier-or-same index, so every permutation is equally likely.
  *
  * @param deck - Cards to shuffle
  * @param random - Float source in `[0, 1)`
@@ -58,13 +57,11 @@ export function rngFromState(state: number): Rng {
  */
 export function shuffleWith<T>(deck: readonly T[], random: () => number): T[] {
   const cards = [...deck]
-  const shuffledCards: T[] = []
-
-  while (cards.length > 0) {
-    const index = Math.floor(random() * (cards.length - 1))
-    const randomCard = cards.splice(index, 1)
-    if (randomCard[0] !== undefined) shuffledCards.push(randomCard[0])
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    const current = cards[i]!
+    cards[i] = cards[j]!
+    cards[j] = current
   }
-
-  return shuffledCards
+  return cards
 }
