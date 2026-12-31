@@ -23,8 +23,8 @@ Where the library and the current game disagree, hanafuda-art wins.
 | --- | --- | --- |
 | Game loop | `createKoiKoiGame` turn engine | Not used. This package owns deal, play, koi-koi, and round end. |
 | Card type name | `chaff` | `plain` |
-| Deck order | Month order, April (`fuji`) before May (`ayame`) | Current `DECK` order, `ayame` before `fuji`, so seeded shuffles match recorded games |
-| Shuffle | Fisher-Yates on a deck object | Current biased shuffle: `Math.random() * (remaining - 1)` |
+| Deck order | Month order, April (`fuji`) before May (`ayame`) | Current `DECK` order, `ayame` before `fuji`, so seeded shuffles match recorded games. **Known bug:** that order was unintentional and will be fixed in a follow-up PR. |
+| Shuffle | Fisher-Yates on a deck object | Current biased shuffle: `Math.random() * (remaining - 1)`. **Known bug:** the follow-up that corrects deck order will also replace this shuffle. |
 | Viewing points | Default 5, configurable | 5, same as the live table |
 | `KOIKOI_RULES` viewing | Seasonal only, seasonal bonus (March/August double), weather | Viewing always scores 5 in any month; no weather |
 | Viewings option | `ALWAYS` / `LIMITED` / `NEVER` on the checker | `allow` / `limited` / `none` applied after `checkAll`, matching CollectionArea |
