@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useCardHandler } from '~/composables/useCardHandler'
+import { useDecisionHandler } from '~/composables/useDecisionHandler'
 import { hydrateRulesStateFromStores } from '~/utils/rulesBridge'
-import { DECK, type CardName } from '~/utils/cards'
+import { DECK, getCardsOfMonth, type CardName } from '~/utils/cards'
+import { updateTsukiFuda, YAKU } from '~/utils/yaku'
 import { useCardStore } from '~~/stores/cardStore'
+import { useConfigStore } from '~~/stores/configStore'
 import { useGameDataStore } from '~~/stores/gameDataStore'
 import { usePlayerStore } from '~~/stores/playerStore'
 import { useRulesStore } from '~~/stores/rulesStore'
@@ -112,5 +115,74 @@ describe('rules bridge', () => {
 
     expect(useRulesStore().lastMoves).toEqual([])
     expect(cs.field.has('matsu-no-kasu-1')).toBe(true)
+  })
+
+  it('records a two-match hand play through play plus match', () => {
+    const cs = useCardStore()
+    const ds = useGameDataStore()
+    const { useSelectedCard, handleCardSelect } = useCardHandler()
+    const p1: CardName[] = [...P1.slice(0, 7), 'fuji-no-kasu-1']
+    const field: CardName[] = [...FIELD.slice(0, 6), 'fuji-no-tan', 'fuji-ni-kakku']
+    cs.deck = new Set(deckFromOpening(p1, P2, field))
+    ds.startRound()
+
+    useSelectedCard().value = 'fuji-no-kasu-1'
+    expect(hydrateRulesStateFromStores().phase).toBe('select')
+    handleCardSelect('fuji-no-tan')
+
+    const rules = useRulesStore()
+    expect(rules.moveHistory.some((move) => move.type === 'play-from-hand')).toBe(true)
+    expect(rules.moveHistory.some((move) => move.type === 'match')).toBe(true)
+    expect(cs.staged.has('fuji-no-kasu-1')).toBe(true)
+    expect(cs.staged.has('fuji-no-tan')).toBe(true)
+  })
+
+  it('records stop and koi-koi decisions after collect resyncs', () => {
+    const cs = useCardStore()
+    const ds = useGameDataStore()
+    cs.deck = new Set(deckFromOpening(P1, P2, FIELD))
+    ds.startRound()
+    ds.saveResult({ winner: 'p1', score: 5 })
+    useRulesStore().syncFromStores()
+
+    const decision = useState<string | null>('decision', () => null)
+    decision.value = 'pending'
+    useDecisionHandler().callStop()
+
+    expect(
+      useRulesStore().moveHistory.some(
+        (move) => move.type === 'koi-koi-decision' && move.choice === 'stop',
+      ),
+    ).toBe(true)
+
+    ds.startRound()
+    ds.saveResult({ winner: 'p1', score: 5 })
+    decision.value = 'pending'
+    useDecisionHandler().callKoikoi()
+    expect(
+      useRulesStore().moveHistory.some(
+        (move) => move.type === 'koi-koi-decision' && move.choice === 'koi-koi',
+      ),
+    ).toBe(true)
+  })
+
+  it('keeps the arranged tsuki-fuda cards after a rules sync', () => {
+    const cs = useCardStore()
+    const ds = useGameDataStore()
+    const config = useConfigStore()
+    config.maxRounds = 12
+    cs.deck = new Set(deckFromOpening(P1, P2, FIELD))
+    ds.startRound()
+
+    const monthCards = getCardsOfMonth([...DECK], 1)
+    const arranged = monthCards.toReversed()
+    updateTsukiFuda(1, (cards) => cards.toReversed())
+    expect(YAKU['tsuki-fuda'].cards).toEqual(arranged)
+
+    useRulesStore().syncFromStores()
+    expect(YAKU['tsuki-fuda'].cards).toEqual(arranged)
+
+    updateTsukiFuda(0)
+    config.maxRounds = 3
   })
 })

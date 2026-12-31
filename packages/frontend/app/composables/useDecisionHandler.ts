@@ -27,10 +27,12 @@ export const useDecisionHandler = () => {
   }
 
   const callKoikoi = () => {
+    // Apply while decision is still pending so hydration can enter the
+    // engine's decision phase. collect() has already resynced from stores.
+    applyDecision('koi-koi')
     calledBy.value = ps.activePlayer.id
     decision.value = 'koikoi'
     ds.logPlayerAction(ps.activePlayer.id, 'koi-koi')
-    applyDecision('koi-koi')
   }
 
   const callKoikoiFor = async (player: PlayerKey) => {
@@ -46,10 +48,10 @@ export const useDecisionHandler = () => {
 
   const stopIsCalled = computed(() => decision.value === 'stop')
   const callStop = () => {
+    applyDecision('stop')
     calledBy.value = ps.activePlayer.id
     decision.value = 'stop'
     ds.logPlayerAction(ps.activePlayer.id, 'stop')
-    applyDecision('stop')
   }
 
   const noCalls = computed(() => decision.value === null)

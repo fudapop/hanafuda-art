@@ -12,10 +12,12 @@ import {
   applyAction,
   applyViewingsOption,
   checkAll,
+  getCardsOfMonth,
   matchByMonth,
   scoreMatch,
   tagCompletedYaku,
   updateTsukiFuda,
+  YAKU,
   type CardName,
   type GameAction,
   type GameMove,
@@ -24,6 +26,7 @@ import {
   type GameState,
   type PlayerKey,
 } from '@hanafuda/rules'
+import { DECK } from './cards'
 import { useCardStore } from '~~/stores/cardStore'
 import { useConfigStore } from '~~/stores/configStore'
 import { useGameDataStore } from '~~/stores/gameDataStore'
@@ -48,10 +51,54 @@ function currentOptions(): GameOptions {
   }
 }
 
+function sameCardSet(left: CardName[], right: CardName[]) {
+  return left.length === right.length && right.every((card) => left.includes(card))
+}
+
+function arrangedTsukiFuda(cards: CardName[]): CardName[] {
+  try {
+    const { getDesignInfo } = useCardDesign()
+    const { arrangement } = getDesignInfo()
+    if (arrangement?.reversed) return cards.toReversed()
+    if (arrangement?.orderByName) {
+      const cardSet = new Set(cards)
+      return arrangement.orderByName.filter((name) => cardSet.has(name as CardName)) as CardName[]
+    }
+  } catch {
+    // Design info is unavailable outside the Nuxt app; keep calendar order.
+  }
+  return cards
+}
+
+function currentTsukiFudaMonth() {
+  const config = useConfigStore()
+  return config.maxRounds === 12 ? useGameDataStore().roundCounter : 0
+}
+
+/**
+ * Run rules work that may rewrite the shared tsuki-fuda card list, then put
+ * back the design arrangement CollectionArea already applied.
+ *
+ * @param work - Hydration or `applyAction` call
+ * @returns The work result
+ */
+export function withPreservedTsukiFuda<T>(work: () => T): T {
+  const previous = [...YAKU['tsuki-fuda'].cards]
+  try {
+    return work()
+  } finally {
+    const expected = getCardsOfMonth([...DECK], currentTsukiFudaMonth())
+    if (sameCardSet(previous, expected)) {
+      YAKU['tsuki-fuda'].cards = previous
+    } else {
+      updateTsukiFuda(currentTsukiFudaMonth(), arrangedTsukiFuda)
+    }
+  }
+}
+
 function completedTags(player: PlayerKey, options: GameOptions): string[] {
   const cs = useCardStore()
   const collection = cs.collection[player]
-  updateTsukiFuda(options.rounds === 12 ? useGameDataStore().roundCounter : 0)
   const { completed } = checkAll(collection, options.viewings === 'none')
   return tagCompletedYaku(applyViewingsOption(completed, options.viewings), collection)
 }
@@ -61,7 +108,6 @@ function mapPhase(args: {
   gameOver: boolean
   uiPhase: string
   selected: CardName | null
-  selectedInHand: boolean
   selectedInDeck: boolean
   field: CardName[]
   staged: Set<CardName>
@@ -72,9 +118,8 @@ function mapPhase(args: {
   if (args.decision === 'pending') return { phase: 'decision', selectedFrom: null }
 
   const openField = args.field.filter((card) => !args.staged.has(card))
-  if (args.selected && args.selectedInHand && matchByMonth(openField, args.selected).length === 2) {
-    return { phase: 'match-hand', selectedFrom: 'hand' }
-  }
+  // A selected hand card is still in the hand on the live table. The engine's
+  // match-hand phase starts only after `play`, so hydration stays on select.
   if (args.uiPhase === 'draw' && args.selected && args.selectedInDeck) {
     if (matchByMonth(openField, args.selected).length === 2) {
       return { phase: 'match-draw', selectedFrom: 'deck' }
@@ -97,6 +142,16 @@ function mapPhase(args: {
  * @returns Rules state matching the current table
  */
 export function hydrateRulesStateFromStores(): GameState {
+  return withPreservedTsukiFuda(() => {
+    const expected = getCardsOfMonth([...DECK], currentTsukiFudaMonth())
+    if (!sameCardSet(YAKU['tsuki-fuda'].cards, expected)) {
+      updateTsukiFuda(currentTsukiFudaMonth())
+    }
+    return hydrateRulesStateFromStoresUnsafe()
+  })
+}
+
+function hydrateRulesStateFromStoresUnsafe(): GameState {
   const cs = useCardStore()
   const ds = useGameDataStore()
   const ps = usePlayerStore()
@@ -125,14 +180,12 @@ export function hydrateRulesStateFromStores(): GameState {
     collections[activePlayer].push(...staged)
   }
 
-  const selectedInHand = !!selected && cs.hand[activePlayer].has(selected)
   const selectedInDeck = !!selected && cs.deck.has(selected)
   const { phase, selectedFrom } = mapPhase({
     roundOver: ds.roundOver,
     gameOver: ds.gameOver,
     uiPhase: ds.turnPhase,
     selected,
-    selectedInHand,
     selectedInDeck,
     field: [...cs.field],
     staged,
@@ -170,7 +223,7 @@ export function hydrateRulesStateFromStores(): GameState {
     deck,
     collections,
     staged: [],
-    selected: phase === 'match-hand' || phase === 'match-draw' ? selected : null,
+    selected: phase === 'match-draw' ? selected : null,
     selectedFrom,
     bonusMultiplier: ps.bonusMultiplier,
     koikoiCalled: ps.bonusMultiplier > 1,
@@ -196,14 +249,16 @@ export function hydrateRulesStateFromStores(): GameState {
  * @returns Next state and moves, or null if the action is illegal
  */
 export function tryApplyAction(state: GameState, action: GameAction): RulesApplyResult | null {
-  try {
-    return applyAction(state, action)
-  } catch (error) {
-    if (import.meta.dev) {
-      console.debug('[rulesBridge] applyAction skipped', action, error)
+  return withPreservedTsukiFuda(() => {
+    try {
+      return applyAction(state, action)
+    } catch (error) {
+      if (import.meta.dev) {
+        console.debug('[rulesBridge] applyAction skipped', action, error)
+      }
+      return null
     }
-    return null
-  }
+  })
 }
 
 /**

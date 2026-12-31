@@ -169,25 +169,21 @@ export const useCardHandler = () => {
   const applyMatchAction = (matches: CardName[]) => {
     if (!usesRulesEngine()) return
     const rules = useRulesStore()
-    const current = rules.ensureState()
     const played = matches[0]
     const chosen = matches.length === 3 ? undefined : matches[1]
     if (!played) return
 
-    if (current.phase === 'match-hand' || current.phase === 'match-draw') {
-      applyRules({ type: 'match', card: matches[1]! })
-      rules.releaseDraw()
-      return
-    }
-    if (current.phase === 'draw' || ds.checkCurrentPhase('draw')) {
+    if (ds.checkCurrentPhase('draw')) {
       if (!rules.drawHeld) rules.applyDraw(played)
-      const afterDraw = rules.state
-      if (afterDraw?.phase === 'match-draw' && matches[1]) {
+      const afterDraw = rules.ensureState()
+      if (afterDraw.phase === 'match-draw' && matches[1]) {
         applyRules({ type: 'match', card: matches[1] })
       }
       rules.releaseDraw()
       return
     }
+
+    const current = rules.ensureState()
     applyRules({
       type: 'play',
       card: played,
@@ -269,49 +265,34 @@ export const useCardHandler = () => {
 
       if (usesRulesEngine()) {
         const rules = useRulesStore()
-        if (ds.checkCurrentPhase('draw') && !rules.drawHeld) {
-          rules.applyDraw(selected)
+        const pickTwoMatch = () => {
+          const cardsInHand = [...cs.hand[ds.getCurrent.player]]
+          const collection = [...cs.collection[ds.getCurrent.player]]
+          const opponentCollection = new Set([...cs.collection[ds.getCurrent.inactivePlayer]])
+          const p0 = getProgress(
+            new Set([selected, matches[0], ...collection].filter((c) => !!c)),
+            opponentCollection,
+          )
+          const p1 = getProgress(
+            new Set([selected, matches[1], ...collection].filter((c) => !!c)),
+            opponentCollection,
+          )
+          return rateProgress(p0, cardsInHand) > rateProgress(p1, cardsInHand)
+            ? matches[0]!
+            : matches[1]!
         }
-        const phase = rules.state?.phase
-        if (phase === 'match-hand' || phase === 'match-draw') {
-          const chosen =
-            matches.length === 2
-              ? (() => {
-                  const cardsInHand = [...cs.hand[ds.getCurrent.player]]
-                  const collection = [...cs.collection[ds.getCurrent.player]]
-                  const opponentCollection = new Set([...cs.collection[ds.getCurrent.inactivePlayer]])
-                  const p0 = getProgress(
-                    new Set([selected, matches[0], ...collection].filter((c) => !!c)),
-                    opponentCollection,
-                  )
-                  const p1 = getProgress(
-                    new Set([selected, matches[1], ...collection].filter((c) => !!c)),
-                    opponentCollection,
-                  )
-                  return rateProgress(p0, cardsInHand) > rateProgress(p1, cardsInHand)
-                    ? matches[0]!
-                    : matches[1]!
-                })()
-              : matches[0]
-          if (chosen) applyRules({ type: 'match', card: chosen })
+
+        if (ds.checkCurrentPhase('draw')) {
+          if (!rules.drawHeld) rules.applyDraw(selected)
+          if (rules.state?.phase === 'match-draw') {
+            const chosen = matches.length === 2 ? pickTwoMatch() : matches[0]
+            if (chosen) applyRules({ type: 'match', card: chosen })
+          }
         } else if (ds.checkCurrentPhase('select')) {
-          const match = matches.length === 2 ? undefined : matches[0]
           if (matches.length === 2) {
-            const cardsInHand = [...cs.hand[ds.getCurrent.player]]
-            const collection = [...cs.collection[ds.getCurrent.player]]
-            const opponentCollection = new Set([...cs.collection[ds.getCurrent.inactivePlayer]])
-            const p0 = getProgress(
-              new Set([selected, matches[0], ...collection].filter((c) => !!c)),
-              opponentCollection,
-            )
-            const p1 = getProgress(
-              new Set([selected, matches[1], ...collection].filter((c) => !!c)),
-              opponentCollection,
-            )
-            const best = rateProgress(p0, cardsInHand) > rateProgress(p1, cardsInHand) ? 0 : 1
-            applyRules({ type: 'play', card: selected, match: matches[best] })
+            applyRules({ type: 'play', card: selected, match: pickTwoMatch() })
           } else {
-            applyRules({ type: 'play', card: selected, match })
+            applyRules({ type: 'play', card: selected, match: matches[0] })
           }
         }
         rules.releaseDraw()
