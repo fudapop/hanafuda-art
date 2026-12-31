@@ -1,19 +1,358 @@
 <template>
   <div
-    class="board-fit relative flex h-full min-h-0 min-w-0 items-center justify-center p-6"
+    ref="board"
+    class="board-fit relative h-full min-h-0 min-w-0 overflow-hidden"
     data-next-table
+    data-board
   >
-    <div class="max-w-md rounded-lg bg-black/50 px-6 py-5 text-center text-white shadow-lg">
-      <p class="text-lg font-semibold tracking-wide">New table</p>
-      <p class="mt-2 text-sm text-white/80">
-        This board is a stub. Card motion ships in a later change. The current table stays the
-        default.
-      </p>
-      <p class="mt-3 text-xs text-white/70">
-        Add
-        <code class="rounded bg-white/10 px-1">?table=classic</code>
-        to return to the current table.
-      </p>
+    <div
+      class="absolute inset-0"
+      aria-hidden="true"
+    >
+      <button
+        v-for="pose in poses"
+        :key="pose.card"
+        type="button"
+        class="motion-card absolute left-0 top-0 overflow-hidden rounded-[var(--card-radius,0.3rem)] border border-black/40 bg-black/20 p-0"
+        :data-card="pose.card"
+        :data-zone="pose.zone"
+        :style="cardStyle(pose)"
+        :disabled="!canActivate(pose)"
+        :aria-hidden="true"
+        tabindex="-1"
+        @click="() => activate(pose)"
+      >
+        <CardImage
+          :card="pose.faceUp ? pose.card : 'card-back'"
+          :src="pose.faceUp ? getCardUrl(pose.card) : getCardUrl('card-back')"
+        />
+        <span
+          v-if="selectedCard === pose.card || matchedCards.includes(pose.card)"
+          class="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-yellow-200"
+        />
+      </button>
+
+      <button
+        v-if="canDiscard"
+        type="button"
+        class="absolute bottom-[28%] left-1/2 z-50 -translate-x-1/2 rounded bg-black/60 px-3 py-1 text-sm text-white"
+        data-discard
+        @click="discardSelected"
+      >
+        Discard
+      </button>
+    </div>
+
+    <div class="sr-only">
+      <p aria-live="polite">{{ turnStatus }}</p>
+
+      <section :aria-label="t('game.regions.opponentHand')">
+        <ul>
+          <li
+            v-for="card in opponentHand"
+            :key="`opp-${card}`"
+          >
+            Face-down card
+          </li>
+        </ul>
+      </section>
+
+      <section :aria-label="t('game.regions.field')">
+        <ul>
+          <li
+            v-for="card in fieldCards"
+            :key="`field-${card}`"
+          >
+            <button
+              type="button"
+              :disabled="!canChooseField(card)"
+              @click="() => chooseField(card)"
+            >
+              {{ cardLabel(card) }}
+            </button>
+          </li>
+        </ul>
+        <button
+          v-if="canDiscard"
+          type="button"
+          @click="discardSelected"
+        >
+          Discard {{ selectedCard ? cardLabel(selectedCard) : '' }}
+        </button>
+      </section>
+
+      <section :aria-label="t('game.regions.yourHand')">
+        <ul>
+          <li
+            v-for="card in selfHand"
+            :key="`hand-${card}`"
+          >
+            <button
+              type="button"
+              :disabled="!canInteractLocalHand"
+              :aria-pressed="selectedCard === card"
+              @click="() => chooseHand(card)"
+            >
+              {{ cardLabel(card) }}
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <section :aria-label="t('game.regions.yourCollection')">
+        <ul>
+          <li
+            v-for="card in selfCollection"
+            :key="`self-col-${card}`"
+          >
+            {{ cardLabel(card) }}
+          </li>
+        </ul>
+      </section>
+
+      <section :aria-label="t('game.regions.opponentCollection')">
+        <ul>
+          <li
+            v-for="card in opponentCollection"
+            :key="`opp-col-${card}`"
+          >
+            {{ cardLabel(card) }}
+          </li>
+        </ul>
+      </section>
+
+      <section
+        v-if="decisionIsPending && selfKey === activePlayerId"
+        aria-label="Koi-Koi decision"
+      >
+        <button
+          type="button"
+          @click="callKoikoi"
+        >
+          Koi-Koi
+        </button>
+        <button
+          type="button"
+          @click="callStop"
+        >
+          Stop
+        </button>
+      </section>
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import type { CompletionEvent } from '~/components/play-area/CollectionArea.vue'
+import { useCardDesign } from '~/composables/useCardDesign'
+import { useCardHandler } from '~/composables/useCardHandler'
+import { cardLabel, layoutTableCards, type CardPose } from '~/utils/nextTableLayout'
+import { checkAll, getCompleted, type CompletedYaku } from '~/utils/yaku'
+import { useCardStore } from '~~/stores/cardStore'
+import { useConfigStore } from '~~/stores/configStore'
+import { useGameDataStore } from '~~/stores/gameDataStore'
+import { usePlayerStore } from '~~/stores/playerStore'
+import { useRulesStore } from '~~/stores/rulesStore'
+import type { CardName } from '~/utils/cards'
+
+const emit = defineEmits<{
+  completed: [data: CompletionEvent]
+}>()
+
+const { t } = useI18n()
+const board = ref<HTMLElement | null>(null)
+const boardSize = reactive({ width: 900, height: 640, cardHeight: 96 })
+
+const cs = useCardStore()
+const ds = useGameDataStore()
+const ps = usePlayerStore()
+const config = useConfigStore()
+const rules = useRulesStore()
+const { selfKey, opponentKey } = useLocalPlayerPerspective()
+const { canInteractLocalHand } = useLocalHandInteraction()
+const { getCardUrl } = useCardDesign()
+const { useSelectedCard, useMatchedCards, handleCardSelect, handlePlayerDiscard, useActions } =
+  useCardHandler()
+const { decisionIsPending, callKoikoi, callStop, stopIsCalled } = useDecisionHandler()
+const { draw, matchOrDiscard, collect } = useActions()
+const { errorOnTimeout } = useTimeout()
+
+const selectedCard = useSelectedCard()
+const matchedCards = useMatchedCards()
+const autoOpponent = useState('opponent')
+
+const tableState = computed(() => rules.state)
+
+const poses = computed(() => {
+  if (!tableState.value) return []
+  return layoutTableCards({
+    width: boardSize.width,
+    height: boardSize.height,
+    cardHeight: boardSize.cardHeight,
+    self: selfKey.value,
+    state: tableState.value,
+  })
+})
+
+const selfHand = computed(() => tableState.value?.hands[selfKey.value] ?? [])
+const opponentHand = computed(() => tableState.value?.hands[opponentKey.value] ?? [])
+const fieldCards = computed(() => tableState.value?.field ?? [])
+const selfCollection = computed(() => tableState.value?.collections[selfKey.value] ?? [])
+const opponentCollection = computed(() => tableState.value?.collections[opponentKey.value] ?? [])
+const activePlayerId = computed(() => ps.activePlayer.id)
+
+const canDiscard = computed(
+  () =>
+    !!selectedCard.value &&
+    matchedCards.value.length === 0 &&
+    ds.checkCurrentPhase('select') &&
+    ps.players[selfKey.value].isActive &&
+    !ds.inputLocked,
+)
+
+const turnStatus = computed(() => {
+  if (ds.roundOver) return 'Round over'
+  if (canInteractLocalHand.value) return `${t('game.regions.yourTurn')}. ${t('game.hints.selectCard')}`
+  return t('game.regions.opponentTurn')
+})
+
+const cardStyle = (pose: CardPose) => ({
+  width: `${boardSize.cardHeight * (2 / 3)}px`,
+  height: `${boardSize.cardHeight}px`,
+  transform: `translate(${pose.x}px, ${pose.y}px)`,
+  zIndex: pose.z,
+})
+
+const canChooseField = (card: CardName) =>
+  !!selectedCard.value &&
+  matchedCards.value.includes(card) &&
+  (ds.checkCurrentPhase('select') || ds.checkCurrentPhase('draw')) &&
+  ps.players[selfKey.value].isActive
+
+const canActivate = (pose: CardPose) => {
+  if (pose.zone === 'hand-self') return canInteractLocalHand.value
+  if (pose.zone === 'field') return canChooseField(pose.card)
+  return false
+}
+
+const chooseHand = (card: CardName) => {
+  if (!canInteractLocalHand.value) return
+  handleCardSelect(card)
+}
+
+const chooseField = (card: CardName) => {
+  if (!canChooseField(card)) return
+  handleCardSelect(card)
+}
+
+const activate = (pose: CardPose) => {
+  if (pose.zone === 'hand-self') chooseHand(pose.card)
+  if (pose.zone === 'field') chooseField(pose.card)
+}
+
+const discardSelected = async () => {
+  if (!canDiscard.value) return
+  await handlePlayerDiscard()
+  if (!ds.roundOver) ds.nextPhase()
+}
+
+const measure = () => {
+  const el = board.value
+  if (!el) return
+  boardSize.width = el.clientWidth
+  boardSize.height = el.clientHeight
+  const raw = getComputedStyle(el).getPropertyValue('--card-height').trim()
+  const parsed = Number.parseFloat(raw)
+  boardSize.cardHeight = Number.isFinite(parsed) && parsed > 0 ? parsed : el.clientWidth < 520 ? 64 : 96
+}
+
+const selectMatchFromField = async () => {
+  while (selectedCard.value) {
+    if (ds.roundOver || ds.gameOver) break
+    await sleep()
+  }
+}
+
+const playDrawPhase = async () => {
+  if (ds.roundOver) return
+  draw()
+  await sleep()
+  if (ds.roundOver) return
+  if (matchedCards.value.length === 2) {
+    await errorOnTimeout(selectMatchFromField, 30000, 'match-on-draw', {
+      startMsg: 'Awaiting match selection...',
+      callback: ds.endRound,
+      endMsg: 'Resetting...',
+    })()
+  } else {
+    matchOrDiscard()
+  }
+  await sleep()
+  if (ds.roundOver) return
+  collect()
+  rules.syncFromStores()
+  await sleep()
+  while (decisionIsPending.value) {
+    await sleep()
+  }
+  if (stopIsCalled.value && ds.getCurrent.result) {
+    ds.endRound()
+    return
+  }
+  if (ds.roundOver) return
+  ds.nextPhase()
+}
+
+const isDrawPhase = computed(
+  () => ds.checkCurrentPhase('draw') && ps.players[selfKey.value].isActive,
+)
+
+watch(isDrawPhase, () => {
+  if (isDrawPhase.value && autoOpponent.value && ps.players[selfKey.value].isActive) {
+    void playDrawPhase()
+  }
+})
+
+let lastCompleted: CompletedYaku['name'][] = []
+watch(
+  () => [...cs.collection[selfKey.value], ...cs.collection[opponentKey.value]].join(','),
+  () => {
+    if (ds.roundOver) return
+    const player = ps.activePlayer.id
+    config.applyWildCardOption()
+    const collection = cs.collection[player]
+    const { score, completed } = checkAll(collection, config.allowViewingsYaku === 'none')
+    const newCompleted = config.applyViewingsOption(completed)
+    if (!newCompleted.length) return
+    if (newCompleted.every((name) => lastCompleted.includes(name))) return
+    lastCompleted = [...newCompleted]
+    emit('completed', {
+      player,
+      score: config.applyDoubleScoreOption(score),
+      completedYaku: getCompleted(collection, newCompleted),
+    })
+  },
+)
+
+watch(
+  () => ds.roundOver,
+  (over) => {
+    if (over) lastCompleted = []
+  },
+)
+
+onMounted(() => {
+  measure()
+  rules.syncFromStores()
+  const observer = new ResizeObserver(() => measure())
+  if (board.value) observer.observe(board.value)
+  onBeforeUnmount(() => observer.disconnect())
+})
+</script>
+
+<style scoped>
+.motion-card {
+  transition: none;
+  will-change: transform;
+}
+</style>

@@ -1,6 +1,9 @@
 <template>
   <GameLayout>
-    <NextGameTable v-if="nextTableEnabled" />
+    <NextGameTable
+      v-if="nextTableEnabled"
+      @completed="handleCompletion"
+    />
     <GameBoard
       v-else
       :show-loader="showLoader"
