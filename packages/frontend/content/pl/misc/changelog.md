@@ -2,6 +2,8 @@
 
 ## Recent changes
 
+- **Sprawiedliwsze tasowanie**: W rozdaniach używane jest teraz nieobciążone tasowanie, dzięki czemu każda karta ma taką samą szansę na znalezienie się na dowolnej pozycji.
+
 ## [2026.12.1] - 2026-12-13
 
 - **Pokaż stół**: Podglądanie stołu z ekranu wyników nie powoduje już zawieszania gry, a wyniki powracają po zakończeniu rundy.
