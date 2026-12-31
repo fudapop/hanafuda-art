@@ -2,6 +2,8 @@
 
 ## Recent changes
 
+- **Mélange plus équitable** : Les distributions utilisent désormais un mélange impartial, de sorte que chaque carte a la même probabilité de se retrouver dans n'importe quelle position.
+
 ## [2026.12.1] - 2026-12-13
 
 - **Afficher la table** : Jeter un coup d'œil à la table depuis l'écran des résultats ne fige plus le jeu, et les résultats réapparaissent lorsque la manche se termine.
