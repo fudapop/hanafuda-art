@@ -48,7 +48,7 @@
     </div>
 
     <div class="sr-only">
-      <p aria-live="polite">{{ moveAnnouncement || turnStatus }}</p>
+      <p aria-live="polite">{{ liveStatus }}</p>
 
       <section :aria-label="t('game.regions.opponentHand')">
         <ul>
@@ -283,6 +283,10 @@ const canDiscard = computed(
     !busy.value,
 )
 
+const liveStatus = computed(() =>
+  moveAnnouncement.value ? `${moveAnnouncement.value} ${turnStatus.value}` : turnStatus.value,
+)
+
 const turnStatus = computed(() => {
   if (ds.roundOver) return 'Round over'
   if (!ps.players[selfKey.value].isActive) return t('game.regions.opponentTurn')
@@ -316,7 +320,7 @@ const clearFocus = () => {
 }
 
 const callKoikoiIfAllowed = () => {
-  if (!canCallKoikoi.value || busy.value) return
+  if (!canCallKoikoi.value) return
   callKoikoi()
 }
 
@@ -444,6 +448,14 @@ const presentMove = async (move: GameMove) => {
   const announcement = announceMove(move)
   if (announcement) moveAnnouncement.value = announcement
 }
+
+const boardHasCards = (state: TableDisplayState) =>
+  state.hands.p1.length +
+    state.hands.p2.length +
+    state.field.length +
+    state.collections.p1.length +
+    state.collections.p2.length >
+  0
 
 const processMoves = async () => {
   if (!tableReady || processingMoves) return
@@ -582,16 +594,28 @@ watch(
   { flush: 'sync' },
 )
 
+watch(
+  () => rules.state,
+  (state) => {
+    if (!tableReady || !state || rules.moveHistory.length > 0 || busy.value) return
+    if (boardHasCards(state)) displayState.value = cloneDisplayState(state)
+  },
+)
+
 onMounted(() => {
   measure()
   reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!rules.state) rules.syncFromStores()
   const history = rules.moveHistory
   const freshDeal = history.length === 1 && history[0]?.type === 'deal'
-  displayState.value = freshDeal || history.length === 0
-    ? stackedDeckState()
-    : rules.state
-      ? cloneDisplayState(rules.state)
-      : stackedDeckState()
+  const resumedBoard = history.length === 0 && !!rules.state && boardHasCards(rules.state)
+  displayState.value = resumedBoard
+    ? cloneDisplayState(rules.state!)
+    : freshDeal || history.length === 0
+      ? stackedDeckState()
+      : rules.state
+        ? cloneDisplayState(rules.state)
+        : stackedDeckState()
   seenMoves = freshDeal || history.length === 0 ? 0 : history.length
   tableReady = true
   if (freshDeal || history.length > 0) void processMoves()
