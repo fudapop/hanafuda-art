@@ -1,19 +1,41 @@
 # `@hanafuda/rules`
 
-Pure koi-koi rules for hanafuda-art. `deal(seed, options)` and
-`applyAction(state, action)` return the next serializable state plus a list of
-moves (`deal`, `play-from-hand`, `match`, `draw-from-deck`,
-`capture-to-collection`, `yaku-completed`, `koi-koi-decision`, `round-end`).
-Card names are the Japanese romanizations already used in saves, Firestore
-snapshots, and R2 asset paths.
+Pure koi-koi rules for hanafuda-art. `deal(seed, options)` and `applyAction(state, action)` return the next serializable state plus a list of moves.
 
-The package uses `@fudapop/hanafuda-js` `^0.4.1` for card data, bidirectional
-name lookups, yaku checks, and `checkTeyaku`. It does **not** use
-`createKoiKoiGame`.
+Card names are the Japanese romanizations already used in saves, Firestore snapshots, and R2 asset paths.
 
-Fixtures in `fixtures/` were recorded by playing the current hanafuda-art
-rules headlessly (CPU vs CPU). Parity tests replay those fixtures through
-this package.
+The package uses `@fudapop/hanafuda-js` `^0.4.1` for card data, bidirectional name lookups, yaku checks, and `checkTeyaku`. It does **not** use `createKoiKoiGame`.
+
+The live frontend does not run this package's turn engine. `packages/frontend/app/utils/yaku.ts` and `packages/frontend/app/utils/cards.ts` re-export scoring and card helpers from `@hanafuda/rules`. Turn pacing stays in the Pinia stores.
+
+## Actions
+
+`GameAction` in `src/types.ts`:
+
+| Action | When it is legal |
+| --- | --- |
+| `{ type: 'play', card, match? }` | `select` phase; optional `match` when two field cards share the month |
+| `{ type: 'draw' }` | `draw` phase |
+| `{ type: 'match', card }` | `match-hand` or `match-draw` |
+| `{ type: 'decide', choice: 'stop' \| 'koi-koi' }` | After a completed yaku |
+| `{ type: 'next-round' }` | After the round ends and the match is not over |
+
+## Moves
+
+`applyAction` and `deal` emit moves such as `deal`, `play-from-hand`, `match`, `draw-from-deck`, `discard`, `capture-to-collection`, `yaku-completed`, `koi-koi-decision`, `redeal`, and `round-end`.
+
+- `discard` — a drawn card with no month match goes to the field
+- `redeal` — field teshi or kuttsuki reshuffles and deals again (`dealRound` in `src/deal.ts`)
+
+## Deck, shuffle, and RNG
+
+`DECK` is calendar month order, matching `@fudapop/hanafuda-js`. `shuffle` / `shuffleWith` are unbiased Fisher-Yates. Seeded play uses mulberry32 (`createRng`). The live table still shuffles with `Math.random` through the same Fisher-Yates helper.
+
+## Exhaustion
+
+When both hands are empty, the round ends. **Stop** with a saved result keeps that result. Calling koi-koi and then running out of cards is a **draw** by design.
+
+A match ends after the configured number of rounds (3, 6, or 12) or when either player's match score hits 0 (`scoreMatch` in `src/scoring.ts`).
 
 ## hanafuda-js vs hanafuda-art
 
@@ -35,6 +57,10 @@ Where the library and the current game disagree, hanafuda-art wins.
 | Field teyaku | Redeal condition | Redeal: reshuffle and deal again |
 | Hand teyaku | Instant 6-point win | Instant 6-point win, no koi-koi decision |
 
+## Fixtures
+
+Fixtures in `fixtures/` were recorded from frozen snapshots of the live utils (`scripts/current-cards.ts`, `scripts/current-yaku.ts`) plus `scripts/current-rules-runner.ts`. Parity tests replay those fixtures through this package.
+
 ## Scripts
 
 ```bash
@@ -42,5 +68,4 @@ pnpm -F @hanafuda/rules test
 pnpm -F @hanafuda/rules record-fixtures
 ```
 
-`record-fixtures` regenerates JSON from the snapshot of the current utils in
-`scripts/current-cards.ts` and `scripts/current-yaku.ts`.
+`record-fixtures` regenerates JSON with `scripts/record-fixtures.ts`, which calls `playCurrentRulesGame` from `scripts/current-rules-runner.ts`.

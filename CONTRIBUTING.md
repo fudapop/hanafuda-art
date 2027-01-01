@@ -1,28 +1,31 @@
-# Welcome!
-Thank you so much for your interest in our project!  Whether you're an artist, developer, or fellow hanafuda enthusiast, your contribution is most certainly welcome!
+# Contributing
 
+Thank you for your interest in the project. Artists, developers, and fellow hanafuda enthusiasts are welcome.
 
-## Our Goal
-The rich history of Hanafuda reaches back quite far, but new reimaginations of the classic designs continue to surface to this day!  The primary goal of the project is to share these designs by making them playable online!
+## Goal
 
+Hanafuda has a long history, and new interpretations of the classic designs still appear. The project shares those designs by making them playable online.
 
-## Submitting Designs
-If you are an artist and would like to contribute artwork to the game, we would love to hear from you! Please contact us through Discord (@hamsammich.) the Discussions page of the repository to discuss your ideas.
+## Submitting designs
 
+If you are an artist and would like to contribute artwork, contact us on Discord (`@hamsammich`) or through the Discussions page of the repository.
 
-## Contributing Code
-If you would like to contribute code to the project, please follow these steps:
+Card art is published as WebP files on `https://assets.fudapop.com`. The current layout and conversion notes are in [docs/assets.md](./docs/assets.md). Design metadata lives in `packages/frontend/app/assets/designInfo.json`.
 
-1. Fork the repository to your own account.
-2. Clone the repository to your local machine.
-3. Install the necessary dependencies by running npm install in the root directory of the project.
-4. Create a new branch for your changes with git checkout -b my-branch-name.
-5. Make your changes to the code.
-6. Commit your changes with a descriptive commit message.
-7. Push your changes to your forked repository with git push -u origin my-branch-name.
-8. Open a pull request on the Pull Requests page of the repository.
+## Contributing code
+
+1. Fork the repository, or create a branch if you already have write access.
+2. Clone the repository.
+3. Install dependencies with `pnpm install` in the repository root. Use Node from `.nvmrc`.
+4. Create a branch for your changes.
+5. Make your changes.
+6. Run tests, typecheck, and lint before you push. Commands are in [docs/ci-and-branching.md](./docs/ci-and-branching.md).
+7. Commit with Conventional Commits and a scope, for example `fix(frontend): keep the results panel reachable`.
+8. Push the branch. Target `main` unless the owner asked you to stack onto a `feat/**` branch.
+9. Open a pull request against that base branch.
 
 Player-facing changes (gameplay, UI, auth, privacy, or the installed app) add one bullet under `## Recent changes` in `packages/frontend/content/en/misc/changelog.md`. Docs, CI, tests, and refactors do not. Do not bump the version. A release is cut every Sunday at 00:00 UTC.
 
-Please note that all contributions must
-adhere to our Code of Conduct, and should be submitted under the terms of the MIT License.
+Agent and maintainer rules, including squash merges and documentation updates, are in [AGENTS.md](./AGENTS.md). Local setup is in [docs/development.md](./docs/development.md).
+
+This repository does not currently include a license file or a Code of Conduct file. Card artwork remains the property of the respective artists.

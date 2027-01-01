@@ -7,7 +7,7 @@
  * moves the notes under `## Recent changes` in the English changelog to
  * `## [YYYY.M.MICRO] - YYYY-MM-DD` and leaves an empty `## Recent changes`
  * heading in place. Does not commit, tag, or push. The Release workflow tags
- * `vYYYY.M.MICRO` after that pull request squash-merges to main. See CLAUDE.md, Releases.
+ * `vYYYY.M.MICRO` after that pull request squash-merges to main. See AGENTS.md and docs/development.md, Releases.
  *
  * Usage:
  *   pnpm release

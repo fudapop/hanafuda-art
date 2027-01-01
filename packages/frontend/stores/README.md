@@ -1,73 +1,57 @@
 # Stores Directory
 
-This directory contains the Pinia state management stores for New Hanafuda's game logic and data persistence.
+Pinia stores for game state. Persistence is coordinated by [`useStoreManager`](../app/composables/useStoreManager.ts). Card data and yaku checks come from [`@hanafuda/rules`](../../rules/README.md) through the `app/utils/cards.ts` and `app/utils/yaku.ts` adapters.
 
 ## Store Architecture
 
-The store system is designed with clean separation of concerns, where each store manages a specific aspect of the game while coordinating seamlessly with others.
-
 ### Core Stores
 
-#### 🃏 [cardStore.ts](./cardStore.ts)
-**Purpose**: Card position and movement management
+#### [cardStore.ts](./cardStore.ts)
 
-Tracks all card locations and handles atomic card operations with integrity checking.
+Tracks card locations and atomic card operations. This is the only store that uses Pinia Options syntax.
 
 ```typescript
 const cardStore = useCardStore()
-cardStore.dealCards()                    // Deal initial hands and field
-cardStore.discard('matsu-ni-tsuru', 'p1') // Move card from hand to field
-cardStore.collectCards('p1')             // Collect staged cards
+cardStore.dealCards()
+cardStore.discard('matsu-ni-tsuru', 'p1')
+cardStore.collectCards('p1')
 ```
 
-**Key Features**:
 - Hand, field, deck, and collection tracking
-- Atomic card operations with validation
-- Integrity checking (48-card deck consistency)
-- Hash-based serialization for anti-tampering
+- Integrity check (48-card deck)
+- AES-GCM serialization with a random 12-byte IV and an FNV-1a mixed hash
 
-#### 🎯 [gameDataStore.ts](./gameDataStore.ts) 
-**Purpose**: Game flow coordination and progression
+#### [gameDataStore.ts](./gameDataStore.ts)
 
-Manages turn phases, rounds, scoring, and overall game state transitions.
+Turn phases, rounds, scoring, and match end. Setup syntax.
 
 ```typescript
 const gameData = useGameDataStore()
-gameData.startRound()                    // Initialize new round
-gameData.nextPhase()                     // Progress: select → draw → collect
+gameData.startRound()   // also deals via cardStore.dealCards()
+gameData.nextPhase()    // select → draw → collect; returning to select toggles the active player
 gameData.saveResult({ winner: 'p1', score: 15 })
 gameData.endRound()
 ```
 
-**Key Features**:
-- Turn-based phase management (select/draw/collect)
-- Round and match progression
-- Score calculation and history
-- Game state validation
+A match ends after `maxRounds` (3, 6, or 12) or when either player's score hits 0 (`pointsExhausted`).
 
-#### 👥 [playerStore.ts](./playerStore.ts)
-**Purpose**: Player data and turn management
+**Exhaustion:** when both hands are empty, Stop with a saved result keeps that result. Koi-koi and then running out of cards is a draw by design (`endExhaustedRound`).
 
-Handles player identification, active/inactive states, and dealer rotation.
+#### [playerStore.ts](./playerStore.ts)
+
+Player identity, active/inactive state, dealer rotation, and the koi-koi bonus multiplier. Setup syntax.
 
 ```typescript
 const playerStore = usePlayerStore()
-const current = playerStore.activePlayer  // Get current player
-playerStore.toggleActivePlayer()          // Switch turns
-playerStore.reset('p2')                   // Set p2 as new dealer
-playerStore.incrementBonus()              // Koi-koi bonus multiplier
+const current = playerStore.activePlayer
+playerStore.toggleActivePlayer()
+playerStore.reset('p2')
+playerStore.incrementBonus()
 ```
 
-**Key Features**:
-- Two-player support (p1, p2)
-- Active player and turn switching
-- Dealer role management
-- Bonus multiplier for koi-koi scoring
+#### [configStore.ts](./configStore.ts)
 
-#### ⚙️ [configStore.ts](./configStore.ts)
-**Purpose**: Game configuration and preferences
-
-Manages rule variations, user preferences, and game settings.
+Rule variations and UI preferences. Setup syntax.
 
 ```typescript
 const configStore = useConfigStore()
@@ -75,42 +59,30 @@ configStore.loadUserSettings({
   rounds: 6,
   viewings: 'limited',
   double: true,
-  wild: false
+  wild: false,
 })
 
-const finalScore = configStore.applyDoubleScoreOption(8) // Returns 16
+const finalScore = configStore.applyDoubleScoreOption(8) // 16
 ```
-
-**Key Features**:
-- Game length configuration (3/6/12 rounds)
-- Yaku viewing restrictions
-- Scoring rule variations
-- UI preferences (card size, labels)
 
 ## Store Coordination
 
 ### Game Flow Example
 
 ```typescript
-// 1. Initialize game
+const gameData = useGameDataStore()
 const cardStore = useCardStore()
-const gameData = useGameDataStore() 
 const playerStore = usePlayerStore()
 
-// 2. Start new round
-gameData.startRound()           // Sets up round state
-cardStore.dealCards()           // Deals initial cards
-// playerStore automatically tracks active player
+gameData.startRound() // deals; do not call dealCards() again
 
-// 3. Take turn
 if (gameData.checkCurrentPhase('select')) {
   cardStore.discard(selectedCard, playerStore.activePlayer.id)
-  gameData.nextPhase()          // Move to 'draw' phase
+  gameData.nextPhase() // draw
 }
 
-// 4. End turn
-gameData.nextPhase()            // Move to 'collect' phase  
-playerStore.toggleActivePlayer() // Switch to other player
+gameData.nextPhase() // collect
+gameData.nextPhase() // select, and nextPhase() toggles the active player
 ```
 
 ### Inter-Store Dependencies
@@ -124,49 +96,30 @@ cardStore     ←→ configStore    (wild card rules)
 
 ## State Persistence
 
-### Serialization System
-
-Each store implements standardized serialization methods:
-
-- `exportSerializedState()`: Returns JSON string of store state
-- `importSerializedState(data)`: Restores state from JSON string
-
-The [useStoreManager](../composables/useStoreManager.ts) composable orchestrates persistence across all stores with anti-save scumming protection:
+Each store implements `exportSerializedState()` and `importSerializedState(data)`.
 
 ```typescript
 const { quickSave, quickLoad, listSavedGames } = useStoreManager()
 
-const saveKey = quickSave()      // Save to single slot (exit dialog only)
-const saves = listSavedGames()   // Check for suspended game (max 1)
-const success = quickLoad()      // Resume game (deletes save after load)
+const saveKey = await quickSave()
+const saves = await listSavedGames()
+const success = await quickLoad() // loads; does not delete
 ```
 
-**Anti-Save Scumming System:**
-- Only one save slot allowed (`hanafuda-current-save`)
-- Save only accessible through "Save & Exit" dialog
-- Save automatically deleted when resumed
-- No manual save/load during gameplay
+Save slots:
 
-### Security Features
+- Single-player: `hanafuda-save-single` in IndexedDB, with Firestore sync for signed-in players
+- Multiplayer: `hanafuda-save-multiplayer` in IndexedDB, with the shared `multiplayer_games` document as source of truth
+- `hanafuda-current-save` is migration-only
 
-- **Hash-based integrity protection** prevents save tampering
-- **Version compatibility** checking for safe loading
-- **Atomic operations** ensure consistent state transitions
-- **Input validation** at all store boundaries
+`quickLoad()` does not delete. After a single-player resume, `pages/index.vue` calls `deleteSavedGame`. See [docs/game-saves-architecture.md](../../../docs/game-saves-architecture.md).
 
 ## Testing
 
-Each store has comprehensive test coverage in `__tests__/stores/`:
+Store tests live in `packages/frontend/stores/__tests__/`.
 
-- State initialization and defaults
-- Action methods and state mutations
-- Store coordination and dependencies  
-- Persistence and hydration behavior
-- Error handling and edge cases
-
-Run store tests:
 ```bash
-pnpm test stores/
+pnpm -F @hanafuda/frontend test stores/
 ```
 
 ## Usage Patterns
@@ -174,19 +127,18 @@ pnpm test stores/
 ### In Composables
 
 ```typescript
-// Access multiple stores in business logic
 export const useGameLogic = () => {
   const cardStore = useCardStore()
-  const gameData = useGameDataStore() 
+  const gameData = useGameDataStore()
   const playerStore = usePlayerStore()
-  
+
   const playCard = (card: CardName) => {
     if (gameData.checkCurrentPhase('select')) {
       cardStore.discard(card, playerStore.activePlayer.id)
       gameData.nextPhase()
     }
   }
-  
+
   return { playCard }
 }
 ```
@@ -195,12 +147,10 @@ export const useGameLogic = () => {
 
 ```vue
 <script setup lang="ts">
-// Use reactive store references
 const gameData = useGameDataStore()
 const { activePlayer } = storeToRefs(usePlayerStore())
 const { hand } = storeToRefs(useCardStore())
 
-// Access computed state
 const currentPhase = computed(() => gameData.getCurrent.phase)
 const playerCards = computed(() => hand.value[activePlayer.value.id])
 </script>
@@ -210,16 +160,16 @@ const playerCards = computed(() => hand.value[activePlayer.value.id])
 
 1. **Single Responsibility**: Each store manages one domain
 2. **Reactive Updates**: Use `storeToRefs()` for reactive data
-3. **Type Safety**: Leverage TypeScript interfaces for all state
+3. **Type Safety**: Prefer TypeScript `type` aliases for state shapes
 4. **Atomic Operations**: Group related state changes in single actions
 5. **Error Handling**: Validate inputs and handle edge cases
-6. **Testing**: Maintain comprehensive test coverage
+6. **Testing**: Maintain test coverage
 
 ## Store State Shapes
 
-For detailed TypeScript interfaces and complete API documentation, see the individual store files:
+See the store files for the current state types:
 
-- [`CardStoreState`](./cardStore.ts#L43) - Card positions and collections
-- [`GameDataStoreState`](./gameDataStore.ts#L65) - Game progression and history  
-- [`PlayerStoreState`](./playerStore.ts#L57) - Player data and turn state
-- [`ConfigStoreState`](./configStore.ts#L81) - Settings and preferences
+- [`CardStoreState`](./cardStore.ts) — card positions and collections
+- [`GameDataStoreState`](./gameDataStore.ts) — game progression and history
+- [`PlayerStoreState`](./playerStore.ts) — player data and turn state
+- [`ConfigStoreState`](./configStore.ts) — settings and preferences

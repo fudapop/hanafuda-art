@@ -108,8 +108,8 @@ infra/bootstrap (Applied First by Human)
    - Only when enabling new core GCP APIs, modifying Workload Identity Federation provider conditions (e.g. branch or repository claims), or modifying the permissions granted to `terraform-plan` and `terraform-apply`.
    - **Applied only by an operator** using `gcloud auth application-default login` from a trusted local workstation.
 2. **When to touch `infra/new-hanafuda`**:
-   - For all day-to-day infrastructure changes: adding application service accounts, configuring Cloud Storage asset buckets, Cloud CDN, Firestore rules deployers, billing budgets, Cloud Run, Artifact Registry, etc.
-   - **Planned automatically on pull requests** via `.github/workflows/terraform-plan.yml`.
+   - For all day-to-day infrastructure changes: adding application service accounts, configuring Cloudflare R2 asset buckets and the `assets.fudapop.com` custom domain, Firestore rules deployers, billing budgets, Cloud Run, Artifact Registry, etc. Public card and media files are on R2, not Cloud Storage or Cloud CDN.
+   - **Planned automatically on pull requests into `main` and `development`** via `.github/workflows/terraform-plan.yml`. The plan workflow does not run for pull requests into `feat/**`.
    - **Applied automatically on `main`** via `.github/workflows/terraform-apply.yml` after manual approval in the `terraform` GitHub Environment.
 3. **Cloud Run public access**:
    - `hanafuda-api` is reachable on its default `*.run.app` URL with `invoker_iam_disabled = true`.
