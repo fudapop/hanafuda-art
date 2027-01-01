@@ -139,4 +139,27 @@ describe('next table layout', () => {
     }
     expect(poses.find((pose) => pose.zone === 'deck')!.x).toBeGreaterThanOrEqual(300)
   })
+
+  it('keeps a drawn card above the field so it does not cover a match', () => {
+    const drawn = DECK[20] as CardName
+    const fieldCard = DECK[21] as CardName
+    const poses = layoutTableCards({
+      width: 1280,
+      height: 640,
+      cardHeight: 96,
+      self: 'p1',
+      state: {
+        hands: { p1: hand(0), p2: hand(8) },
+        field: [fieldCard],
+        deck: DECK.slice(22) as CardName[],
+        collections: { p1: [], p2: [] },
+        staged: [drawn],
+        selected: drawn,
+      },
+    })
+    const drawnPose = poses.find((pose) => pose.card === drawn)
+    const fieldPose = poses.find((pose) => pose.card === fieldCard)
+    expect(drawnPose && fieldPose).toBeTruthy()
+    expect(drawnPose!.y + 96).toBeLessThanOrEqual(fieldPose!.y)
+  })
 })

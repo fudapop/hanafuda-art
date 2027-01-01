@@ -25,6 +25,17 @@ export const useAutoplay = () => {
 
   const autoOpponent = useOpponent()
   const abort: Ref<boolean> = storeToRefs(ds).roundOver
+  const { nextTableEnabled } = useNextTable()
+  const { waitForIdle } = useNextTableMotion()
+  const { isMultiplayerGame } = useLocalPlayerPerspective()
+
+  const paceTurn = async (ms: number) => {
+    if (nextTableEnabled.value && !isMultiplayerGame.value) {
+      await waitForIdle()
+      return
+    }
+    await sleep(ms)
+  }
 
   const { koikoiIsCalled, callKoikoi, callStop, decisionIsPending, stopIsCalled } =
     useDecisionHandler()
@@ -69,7 +80,7 @@ export const useAutoplay = () => {
         if (abort.value || cs.handsEmpty) return
         if (ds.getCurrent.player === 'p2') {
           setPlaySpeed(speed)
-          await sleep(sleepTime)
+          await paceTurn(sleepTime)
           await playTurn()
           await autoDecision()
           // swap();
@@ -120,7 +131,7 @@ export const useAutoplay = () => {
           if (ds.checkCurrentPhase('collect')) collect()
           break
         }
-        await sleep(sleepTime * 2)
+        await paceTurn(sleepTime * 2)
       } catch (err) {
         console.error(err)
         endPlay()

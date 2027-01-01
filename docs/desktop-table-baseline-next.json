@@ -1,0 +1,66 @@
+{
+  "recordedAt": "2027-01-01T10:48:37.504Z",
+  "table": "next",
+  "baseUrl": "http://127.0.0.1:8888",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "cpuThrottle": 4,
+  "chrome": "headless",
+  "gameplay": {
+    "deal": {
+      "durationMs": 1711.9,
+      "frames": {
+        "frames": 168,
+        "avgMs": 26.49,
+        "p95Ms": 83.3,
+        "maxMs": 266.7,
+        "droppedOver32": 25
+      },
+      "longTasks": {
+        "count": 2,
+        "totalMs": 224,
+        "maxMs": 147
+      }
+    },
+    "play": {
+      "durationMs": 7214.7,
+      "frames": {
+        "frames": 425,
+        "avgMs": 16.94,
+        "p95Ms": 16.8,
+        "maxMs": 50,
+        "droppedOver32": 5
+      },
+      "longTasks": {
+        "count": 1,
+        "totalMs": 69,
+        "maxMs": 69
+      }
+    },
+    "capture": {
+      "durationMs": 9236.9,
+      "frames": {
+        "frames": 535,
+        "avgMs": 17.26,
+        "p95Ms": 16.8,
+        "maxMs": 99.9,
+        "droppedOver32": 9
+      },
+      "longTasks": {
+        "count": 1,
+        "totalMs": 92,
+        "maxMs": 92
+      }
+    }
+  },
+  "lighthouseMobile": {
+    "performanceScore": 0.43,
+    "firstContentfulPaintMs": 10455.358499999998,
+    "largestContentfulPaintMs": 10530.363599999999,
+    "totalBlockingTimeMs": 517.4999999999982,
+    "cumulativeLayoutShift": 0,
+    "speedIndexMs": 10455.358499999998
+  }
+}
