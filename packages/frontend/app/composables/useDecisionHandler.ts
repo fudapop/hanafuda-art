@@ -114,6 +114,13 @@ export const useDecisionHandler = () => {
       watcher.value()
       watcher.value = null
     }
+    // The queue watcher is created during page setup, so Vue stops it on
+    // unmount. Clear the module handle or the next visit never re-registers it.
+    motion.pendingDecision.value = null
+    if (motionWatcher.value) {
+      motionWatcher.value()
+      motionWatcher.value = null
+    }
   }
 
   return {

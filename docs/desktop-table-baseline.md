@@ -55,27 +55,28 @@ Raw JSON: [desktop-table-baseline.json](./desktop-table-baseline.json).
 Same script, production preview, 1280×800, 4× CPU throttle, against `/?table=next`.
 The deal window is the comparison that matters most: the next table animates the
 deal, and the classic table deals with CSS. Gameplay `durationMs` still includes
-the script waits.
+the script waits. The next-table run resolves a two-match draw before the
+following sample, and fails if that second turn cannot be played.
 
 | Phase | Frames | Avg frame | p95 frame | Max frame | Frames >32 ms | Long tasks | Long-task total | Long-task max |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Deal | 168 | 26.49 ms | 83.3 ms | 266.7 ms | 25 | 2 | 224 ms | 147 ms |
-| Play | 425 | 16.94 ms | 16.8 ms | 50 ms | 5 | 1 | 69 ms | 69 ms |
-| Capture | 535 | 17.26 ms | 16.8 ms | 99.9 ms | 9 | 1 | 92 ms | 92 ms |
+| Deal | 165 | 26.56 ms | 83.3 ms | 283.3 ms | 22 | 2 | 223 ms | 152 ms |
+| Play | 459 | 16.99 ms | 16.7 ms | 66.7 ms | 5 | 1 | 73 ms | 73 ms |
+| Capture | 550 | 16.82 ms | 16.8 ms | 49.9 ms | 4 | 0 | 0 ms | 0 ms |
 
-Deal compared with the classic table: average frame 26.49 ms vs 28.76 ms, p95
-83.3 ms vs 100 ms, long-task total 224 ms vs 281 ms, long-task max 147 ms vs
-201 ms. Dropped frames over 32 ms were 25 vs 22.
+Deal compared with the classic table: average frame 26.56 ms vs 28.76 ms, p95
+83.3 ms vs 100 ms, long-task total 223 ms vs 281 ms, long-task max 152 ms vs
+201 ms. Dropped frames over 32 ms were 22 vs 22.
 
 Lighthouse mobile (start screen):
 
 | Metric | Value |
 | --- | ---: |
-| Performance score | 0.43 |
-| First contentful paint | 10455 ms |
-| Largest contentful paint | 10530 ms |
-| Total blocking time | 518 ms |
+| Performance score | 0.44 |
+| First contentful paint | 10461 ms |
+| Largest contentful paint | 10461 ms |
+| Total blocking time | 466 ms |
 | Cumulative layout shift | 0 |
-| Speed Index | 10455 ms |
+| Speed Index | 10461 ms |
 
 Raw JSON: [desktop-table-baseline-next.json](./desktop-table-baseline-next.json).

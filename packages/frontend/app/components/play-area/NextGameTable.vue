@@ -392,7 +392,7 @@ const flipCards = async (
     const turn = options.flipCard === pose.card || (!prev.faceUp && pose.faceUp)
     const frames = reducedMotion.value
       ? [
-          { opacity: 0.35, transform: `translate(${prev.x}px, ${prev.y}px)` },
+          { opacity: 0.35, transform: `translate(${pose.x}px, ${pose.y}px)` },
           { opacity: 1, transform: `translate(${pose.x}px, ${pose.y}px)` },
         ]
       : turn

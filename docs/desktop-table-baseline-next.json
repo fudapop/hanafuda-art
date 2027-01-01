@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2027-01-01T10:48:37.504Z",
+  "recordedAt": "2027-01-01T15:55:20.600Z",
   "table": "next",
   "baseUrl": "http://127.0.0.1:8888",
   "viewport": {
@@ -10,57 +10,57 @@
   "chrome": "headless",
   "gameplay": {
     "deal": {
-      "durationMs": 1711.9,
+      "durationMs": 1758,
       "frames": {
-        "frames": 168,
-        "avgMs": 26.49,
+        "frames": 165,
+        "avgMs": 26.56,
         "p95Ms": 83.3,
-        "maxMs": 266.7,
-        "droppedOver32": 25
+        "maxMs": 283.3,
+        "droppedOver32": 22
       },
       "longTasks": {
         "count": 2,
-        "totalMs": 224,
-        "maxMs": 147
+        "totalMs": 223,
+        "maxMs": 152
       }
     },
     "play": {
-      "durationMs": 7214.7,
+      "durationMs": 7795.5,
       "frames": {
-        "frames": 425,
-        "avgMs": 16.94,
-        "p95Ms": 16.8,
-        "maxMs": 50,
+        "frames": 459,
+        "avgMs": 16.99,
+        "p95Ms": 16.7,
+        "maxMs": 66.7,
         "droppedOver32": 5
       },
       "longTasks": {
         "count": 1,
-        "totalMs": 69,
-        "maxMs": 69
+        "totalMs": 73,
+        "maxMs": 73
       }
     },
     "capture": {
-      "durationMs": 9236.9,
+      "durationMs": 9264.4,
       "frames": {
-        "frames": 535,
-        "avgMs": 17.26,
+        "frames": 550,
+        "avgMs": 16.82,
         "p95Ms": 16.8,
-        "maxMs": 99.9,
-        "droppedOver32": 9
+        "maxMs": 49.9,
+        "droppedOver32": 4
       },
       "longTasks": {
-        "count": 1,
-        "totalMs": 92,
-        "maxMs": 92
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
       }
     }
   },
   "lighthouseMobile": {
-    "performanceScore": 0.43,
-    "firstContentfulPaintMs": 10455.358499999998,
-    "largestContentfulPaintMs": 10530.363599999999,
-    "totalBlockingTimeMs": 517.4999999999982,
+    "performanceScore": 0.44,
+    "firstContentfulPaintMs": 10460.82435,
+    "largestContentfulPaintMs": 10460.82435,
+    "totalBlockingTimeMs": 465.5000000000018,
     "cumulativeLayoutShift": 0,
-    "speedIndexMs": 10455.358499999998
+    "speedIndexMs": 10460.82435
   }
 }

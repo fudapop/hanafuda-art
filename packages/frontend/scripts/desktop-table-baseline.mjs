@@ -119,11 +119,38 @@ async function waitForNextIdle(page) {
   await page.locator('[data-next-table][data-animating="false"]').waitFor({ timeout: 30000 })
 }
 
+async function resolveNextDrawChoice(page) {
+  const match = page.locator('[data-next-table] [data-zone="field"]:not([disabled])')
+  if ((await match.count()) >= 2) {
+    await match.first().click()
+    await waitForNextIdle(page)
+  }
+}
+
+async function waitForNextSelect(page) {
+  const deadline = Date.now() + 30000
+  while (Date.now() < deadline) {
+    await resolveNextDrawChoice(page)
+    const stop = page.getByRole('button', { name: /^stop$/i })
+    if (await stop.count()) {
+      await stop.first().click()
+      await page.waitForTimeout(500)
+    }
+    const hand = page.locator('[data-next-table] [data-zone="hand-self"]:not([disabled])')
+    if (await hand.count()) return
+    const roundOver = page.getByText(/called stop|round is a draw|winner/i)
+    if (await roundOver.count()) return
+    await page.waitForTimeout(200)
+  }
+  throw new Error('Next table did not return to a local select phase')
+}
+
 async function playOneTurn(page) {
   if (TABLE === 'next') {
-    await waitForNextIdle(page)
+    await waitForNextSelect(page)
     const handCards = page.locator('[data-next-table] [data-zone="hand-self"]:not([disabled])')
     const count = await handCards.count()
+    if (!count) throw new Error('Next table capture sample has no playable hand card')
     for (let i = 0; i < count; i++) {
       await handCards.nth(i).click()
       await page.waitForTimeout(200)
@@ -139,7 +166,9 @@ async function playOneTurn(page) {
       }
     }
     await waitForNextIdle(page)
+    await resolveNextDrawChoice(page)
     await page.waitForTimeout(3500)
+    await waitForNextSelect(page)
     return
   }
 
