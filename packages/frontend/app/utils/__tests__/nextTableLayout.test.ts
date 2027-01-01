@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DECK, type CardName } from '~/utils/cards'
-import { layoutTableCards } from '../nextTableLayout'
+import { layoutTableCards, resolveTableCardSize } from '../nextTableLayout'
 
 const hand = (start: number) => DECK.slice(start, start + 8) as CardName[]
 
@@ -78,6 +78,7 @@ describe('next table layout', () => {
   it('keeps every card inside a narrow board', () => {
     const width = 320
     const height = 560
+    const size = resolveTableCardSize({ width, height, cardHeight: 140 })
     const poses = layoutTableCards({
       width,
       height,
@@ -96,8 +97,35 @@ describe('next table layout', () => {
     for (const pose of poses) {
       expect(pose.x).toBeGreaterThanOrEqual(0)
       expect(pose.y).toBeGreaterThanOrEqual(0)
-      expect(pose.x).toBeLessThan(width)
-      expect(pose.y).toBeLessThan(height)
+      expect(pose.x + size.width).toBeLessThanOrEqual(width)
+      expect(pose.y + size.height).toBeLessThanOrEqual(height)
+    }
+  })
+
+  it('uses the same clamped card size the short board layout places', () => {
+    const width = 667
+    const height = 320
+    const size = resolveTableCardSize({ width, height, cardHeight: 96 })
+    const poses = layoutTableCards({
+      width,
+      height,
+      cardHeight: 96,
+      self: 'p1',
+      state: {
+        hands: { p1: hand(0), p2: hand(8) },
+        field: DECK.slice(16, 24) as CardName[],
+        deck: DECK.slice(24) as CardName[],
+        collections: { p1: [], p2: [] },
+        staged: [],
+        selected: null,
+      },
+    })
+
+    expect(size.height).toBe(64)
+    expect(size.width).toBeCloseTo(64 * (2 / 3))
+    for (const pose of poses) {
+      expect(pose.x + size.width).toBeLessThanOrEqual(width)
+      expect(pose.y + size.height).toBeLessThanOrEqual(height)
     }
   })
 })

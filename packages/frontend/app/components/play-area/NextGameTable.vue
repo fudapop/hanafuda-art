@@ -1,7 +1,7 @@
 <template>
   <div
     ref="board"
-    class="board-fit relative h-full min-h-0 min-w-0 overflow-hidden"
+    class="board-fit relative isolate z-0 h-full min-h-0 min-w-0 overflow-hidden"
     data-next-table
     data-board
   >
@@ -27,8 +27,9 @@
           :src="pose.faceUp ? getCardUrl(pose.card) : getCardUrl('card-back')"
         />
         <span
-          v-if="selectedCard === pose.card || matchedCards.includes(pose.card)"
-          class="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-yellow-200"
+          v-if="selectedCard === pose.card || matchedCards.includes(pose.card) || focusedCard === pose.card"
+          class="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-inset"
+          :class="focusedCard === pose.card ? 'ring-white' : 'ring-yellow-200'"
         />
       </button>
 
@@ -36,6 +37,7 @@
         v-if="canDiscard"
         type="button"
         class="absolute bottom-[28%] left-1/2 z-50 -translate-x-1/2 rounded bg-black/60 px-3 py-1 text-sm text-white"
+        :class="focusedControl === 'discard' ? 'ring-2 ring-white' : ''"
         data-discard
         @click="discardSelected"
       >
@@ -66,15 +68,25 @@
             <button
               type="button"
               :disabled="!canChooseField(card)"
+              @focus="() => focusCard(card)"
+              @blur="clearFocus"
               @click="() => chooseField(card)"
             >
               {{ cardLabel(card) }}
             </button>
           </li>
+          <li
+            v-for="card in revealedCards"
+            :key="`revealed-${card}`"
+          >
+            {{ cardLabel(card) }}
+          </li>
         </ul>
         <button
           v-if="canDiscard"
           type="button"
+          @focus="focusedControl = 'discard'"
+          @blur="clearFocus"
           @click="discardSelected"
         >
           Discard {{ selectedCard ? cardLabel(selectedCard) : '' }}
@@ -91,6 +103,8 @@
               type="button"
               :disabled="!canInteractLocalHand"
               :aria-pressed="selectedCard === card"
+              @focus="() => focusCard(card)"
+              @blur="clearFocus"
               @click="() => chooseHand(card)"
             >
               {{ cardLabel(card) }}
@@ -126,13 +140,16 @@
         aria-label="Koi-Koi decision"
       >
         <button
+          v-if="canCallKoikoi"
           type="button"
-          @click="callKoikoi"
+          data-koikoi
+          @click="callKoikoiIfAllowed"
         >
           Koi-Koi
         </button>
         <button
           type="button"
+          data-stop
           @click="callStop"
         >
           Stop
@@ -146,7 +163,12 @@
 import type { CompletionEvent } from '~/components/play-area/CollectionArea.vue'
 import { useCardDesign } from '~/composables/useCardDesign'
 import { useCardHandler } from '~/composables/useCardHandler'
-import { cardLabel, layoutTableCards, type CardPose } from '~/utils/nextTableLayout'
+import {
+  cardLabel,
+  layoutTableCards,
+  resolveTableCardSize,
+  type CardPose,
+} from '~/utils/nextTableLayout'
 import { checkAll, getCompleted, YAKU, type YakuName } from '~/utils/yaku'
 import type { PlayerKey } from '~~/stores/playerStore'
 import { useCardStore } from '~~/stores/cardStore'
@@ -181,8 +203,17 @@ const { errorOnTimeout } = useTimeout()
 const selectedCard = useSelectedCard()
 const matchedCards = useMatchedCards()
 const autoOpponent = useState('opponent')
+const focusedCard = ref<CardName | null>(null)
+const focusedControl = ref<'discard' | null>(null)
 
 const tableState = computed(() => rules.state)
+const cardSize = computed(() =>
+  resolveTableCardSize({
+    width: boardSize.width,
+    height: boardSize.height,
+    cardHeight: boardSize.cardHeight,
+  }),
+)
 
 const poses = computed(() => {
   if (!tableState.value) return []
@@ -201,6 +232,24 @@ const fieldCards = computed(() => tableState.value?.field ?? [])
 const selfCollection = computed(() => tableState.value?.collections[selfKey.value] ?? [])
 const opponentCollection = computed(() => tableState.value?.collections[opponentKey.value] ?? [])
 const activePlayerId = computed(() => ps.activePlayer.id)
+const canCallKoikoi = computed(() => cs.handNotEmpty(activePlayerId.value))
+const revealedCards = computed(() => {
+  const state = tableState.value
+  if (!state) return []
+  const known = new Set<CardName>([
+    ...fieldCards.value,
+    ...selfHand.value,
+    ...opponentHand.value,
+    ...selfCollection.value,
+    ...opponentCollection.value,
+  ])
+  const revealed: CardName[] = []
+  for (const card of [...state.staged, state.selected, selectedCard.value]) {
+    if (!card || known.has(card) || revealed.includes(card)) continue
+    revealed.push(card)
+  }
+  return revealed
+})
 
 const canDiscard = computed(
   () =>
@@ -213,16 +262,40 @@ const canDiscard = computed(
 
 const turnStatus = computed(() => {
   if (ds.roundOver) return 'Round over'
+  if (!ps.players[selfKey.value].isActive) return t('game.regions.opponentTurn')
   if (canInteractLocalHand.value) return `${t('game.regions.yourTurn')}. ${t('game.hints.selectCard')}`
-  return t('game.regions.opponentTurn')
+  if (ds.checkCurrentPhase('draw')) {
+    const drawn = selectedCard.value ?? tableState.value?.selected ?? null
+    if (drawn && matchedCards.value.length === 2) {
+      return `${t('game.regions.yourTurn')}. Drew ${cardLabel(drawn)}. Choose a match.`
+    }
+    if (drawn) return `${t('game.regions.yourTurn')}. Drew ${cardLabel(drawn)}.`
+    return `${t('game.regions.yourTurn')}. Drawing.`
+  }
+  return t('game.regions.yourTurn')
 })
 
 const cardStyle = (pose: CardPose) => ({
-  width: `${boardSize.cardHeight * (2 / 3)}px`,
-  height: `${boardSize.cardHeight}px`,
+  width: `${cardSize.value.width}px`,
+  height: `${cardSize.value.height}px`,
   transform: `translate(${pose.x}px, ${pose.y}px)`,
   zIndex: pose.z,
 })
+
+const focusCard = (card: CardName) => {
+  focusedCard.value = card
+  focusedControl.value = null
+}
+
+const clearFocus = () => {
+  focusedCard.value = null
+  focusedControl.value = null
+}
+
+const callKoikoiIfAllowed = () => {
+  if (!canCallKoikoi.value) return
+  callKoikoi()
+}
 
 const canChooseField = (card: CardName) =>
   !!selectedCard.value &&

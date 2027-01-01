@@ -33,8 +33,37 @@ export type TableLayoutInput = {
   state: Pick<GameState, 'hands' | 'field' | 'deck' | 'collections' | 'staged' | 'selected'>
 }
 
+export type TableCardSize = {
+  width: number
+  height: number
+}
+
 function cardWidth(cardHeight: number) {
   return cardHeight * (2 / 3)
+}
+
+/**
+ * Resolve the card size that both layout and rendering use.
+ *
+ * Preferred height shrinks on short or narrow boards so every zone still fits.
+ *
+ * @param input - Board size and preferred card height
+ * @returns Pixel width and height for every card on the table
+ * @throws Never.
+ */
+export function resolveTableCardSize(input: {
+  width: number
+  height: number
+  cardHeight: number
+}): TableCardSize {
+  const boardW = Math.max(input.width, 1)
+  const boardH = Math.max(input.height, 1)
+  const height = Math.min(
+    Math.max(input.cardHeight, 28),
+    Math.max(28, boardH / 5),
+    Math.max(28, (boardW - 16) / 4),
+  )
+  return { width: cardWidth(height), height }
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -65,17 +94,13 @@ function row(
  *
  * @param input - Board size, local player, and rules zones
  * @returns One pose per card name
+ * @throws Never.
  */
 export function layoutTableCards(input: TableLayoutInput): CardPose[] {
   const opponent: PlayerKey = input.self === 'p1' ? 'p2' : 'p1'
   const boardW = Math.max(input.width, 1)
   const boardH = Math.max(input.height, 1)
-  const height = Math.min(
-    Math.max(input.cardHeight, 28),
-    Math.max(28, boardH / 5),
-    Math.max(28, (boardW - 16) / 4),
-  )
-  const width = cardWidth(height)
+  const { width, height } = resolveTableCardSize(input)
   const bottomInset = Math.min(88, boardH * 0.18)
   const playBottom = boardH - bottomInset
   const poses = new Map<CardName, CardPose>()
@@ -183,6 +208,13 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
   return DECK.map((card) => poses.get(card)!)
 }
 
+/**
+ * Human-readable label for a card name.
+ *
+ * @param card - Deck card identifier
+ * @returns Spaced card name, or the raw identifier when the card is unknown
+ * @throws Never.
+ */
 export function cardLabel(card: CardName) {
   const info = CARDS[card]
   return info ? `${card.replace(/-/g, ' ')}` : card
