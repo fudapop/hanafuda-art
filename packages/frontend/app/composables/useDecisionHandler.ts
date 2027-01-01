@@ -4,6 +4,7 @@ import { usePlayerStore, type PlayerKey } from '~~/stores/playerStore'
 import { useRulesStore } from '~~/stores/rulesStore'
 
 const watcher = ref()
+const motionWatcher = ref()
 
 export const useDecisionHandler = () => {
   type KoikoiDecision = 'stop' | 'koikoi' | 'pending' | null
@@ -27,6 +28,12 @@ export const useDecisionHandler = () => {
   }
 
   const callKoikoi = () => {
+    const { nextTableEnabled } = useNextTable()
+    const motion = useNextTableMotion()
+    if (nextTableEnabled.value && motion.busy.value) {
+      motion.pendingDecision.value = 'koi-koi'
+      return
+    }
     // Apply while decision is still pending so hydration can enter the
     // engine's decision phase. collect() has already resynced from stores.
     applyDecision('koi-koi')
@@ -48,10 +55,30 @@ export const useDecisionHandler = () => {
 
   const stopIsCalled = computed(() => decision.value === 'stop')
   const callStop = () => {
+    const { nextTableEnabled } = useNextTable()
+    const motion = useNextTableMotion()
+    if (nextTableEnabled.value && motion.busy.value) {
+      motion.pendingDecision.value = 'stop'
+      return
+    }
     applyDecision('stop')
     calledBy.value = ps.activePlayer.id
     decision.value = 'stop'
     ds.logPlayerAction(ps.activePlayer.id, 'stop')
+  }
+
+  const motion = useNextTableMotion()
+  if (!motionWatcher.value) {
+    motionWatcher.value = watch(
+      () => motion.busy.value,
+      (busy) => {
+        if (busy || !motion.pendingDecision.value) return
+        const choice = motion.pendingDecision.value
+        motion.pendingDecision.value = null
+        if (choice === 'stop') callStop()
+        else callKoikoi()
+      },
+    )
   }
 
   const noCalls = computed(() => decision.value === null)
@@ -86,6 +113,13 @@ export const useDecisionHandler = () => {
     if (watcher.value) {
       watcher.value()
       watcher.value = null
+    }
+    // The queue watcher is created during page setup, so Vue stops it on
+    // unmount. Clear the module handle or the next visit never re-registers it.
+    motion.pendingDecision.value = null
+    if (motionWatcher.value) {
+      motionWatcher.value()
+      motionWatcher.value = null
     }
   }
 

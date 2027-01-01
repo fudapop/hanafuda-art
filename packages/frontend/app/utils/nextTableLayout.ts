@@ -180,7 +180,7 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
       card,
       zone: 'field',
       x: fieldOriginX + index * (width + 8),
-      y: Math.max(8, fieldOriginY - height * 0.35),
+      y: Math.max(8, fieldOriginY - height - 10),
       z: 30 + index,
       faceUp: true,
     })

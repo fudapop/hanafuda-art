@@ -4,6 +4,7 @@
     class="board-fit relative isolate z-0 h-full min-h-0 min-w-0 overflow-hidden"
     data-next-table
     data-board
+    :data-animating="busy ? 'true' : 'false'"
   >
     <div
       class="absolute inset-0"
@@ -17,6 +18,7 @@
         :data-card="pose.card"
         :data-zone="pose.zone"
         :style="cardStyle(pose)"
+        :class="canActivate(pose) ? 'pointer-events-auto' : 'pointer-events-none'"
         :disabled="!canActivate(pose)"
         :aria-hidden="true"
         tabindex="-1"
@@ -46,7 +48,7 @@
     </div>
 
     <div class="sr-only">
-      <p aria-live="polite">{{ turnStatus }}</p>
+      <p aria-live="polite">{{ liveStatus }}</p>
 
       <section :aria-label="t('game.regions.opponentHand')">
         <ul>
@@ -101,7 +103,7 @@
           >
             <button
               type="button"
-              :disabled="!canInteractLocalHand"
+              :disabled="busy || !canInteractLocalHand"
               :aria-pressed="selectedCard === card"
               @focus="() => focusCard(card)"
               @blur="clearFocus"
@@ -169,6 +171,15 @@ import {
   resolveTableCardSize,
   type CardPose,
 } from '~/utils/nextTableLayout'
+import {
+  announceMove,
+  applyMoveToDisplay,
+  cloneDisplayState,
+  motionDuration,
+  stackedDeckState,
+  type TableDisplayState,
+} from '~/utils/nextTableMotion'
+import type { GameMove } from '@hanafuda/rules'
 import { checkAll, getCompleted, YAKU, type YakuName } from '~/utils/yaku'
 import type { PlayerKey } from '~~/stores/playerStore'
 import { useCardStore } from '~~/stores/cardStore'
@@ -205,8 +216,16 @@ const matchedCards = useMatchedCards()
 const autoOpponent = useState('opponent')
 const focusedCard = ref<CardName | null>(null)
 const focusedControl = ref<'discard' | null>(null)
+const { busy, setBusy, waitForIdle } = useNextTableMotion()
+const displayState = ref<TableDisplayState | null>(null)
+const faceUpOverride = ref<Partial<Record<CardName, boolean>>>({})
+const moveAnnouncement = ref('')
+const reducedMotion = ref(false)
+let seenMoves = 0
+let processingMoves = false
+let tableReady = false
 
-const tableState = computed(() => rules.state)
+const tableState = computed(() => displayState.value ?? rules.state)
 const cardSize = computed(() =>
   resolveTableCardSize({
     width: boardSize.width,
@@ -223,7 +242,10 @@ const poses = computed(() => {
     cardHeight: boardSize.cardHeight,
     self: selfKey.value,
     state: tableState.value,
-  })
+  }).map((pose) => ({
+    ...pose,
+    faceUp: faceUpOverride.value[pose.card] ?? pose.faceUp,
+  }))
 })
 
 const selfHand = computed(() => tableState.value?.hands[selfKey.value] ?? [])
@@ -257,7 +279,12 @@ const canDiscard = computed(
     matchedCards.value.length === 0 &&
     ds.checkCurrentPhase('select') &&
     ps.players[selfKey.value].isActive &&
-    !ds.inputLocked,
+    !ds.inputLocked &&
+    !busy.value,
+)
+
+const liveStatus = computed(() =>
+  moveAnnouncement.value ? `${moveAnnouncement.value} ${turnStatus.value}` : turnStatus.value,
 )
 
 const turnStatus = computed(() => {
@@ -279,7 +306,7 @@ const cardStyle = (pose: CardPose) => ({
   width: `${cardSize.value.width}px`,
   height: `${cardSize.value.height}px`,
   transform: `translate(${pose.x}px, ${pose.y}px)`,
-  zIndex: pose.z,
+  zIndex: canActivate(pose) ? pose.z + 40 : pose.z,
 })
 
 const focusCard = (card: CardName) => {
@@ -301,16 +328,18 @@ const canChooseField = (card: CardName) =>
   !!selectedCard.value &&
   matchedCards.value.includes(card) &&
   (ds.checkCurrentPhase('select') || ds.checkCurrentPhase('draw')) &&
-  ps.players[selfKey.value].isActive
+  ps.players[selfKey.value].isActive &&
+  !busy.value
 
 const canActivate = (pose: CardPose) => {
+  if (busy.value) return false
   if (pose.zone === 'hand-self') return canInteractLocalHand.value
   if (pose.zone === 'field') return canChooseField(pose.card)
   return false
 }
 
 const chooseHand = (card: CardName) => {
-  if (!canInteractLocalHand.value) return
+  if (busy.value || !canInteractLocalHand.value) return
   handleCardSelect(card)
 }
 
@@ -327,7 +356,123 @@ const activate = (pose: CardPose) => {
 const discardSelected = async () => {
   if (!canDiscard.value) return
   await handlePlayerDiscard()
+  await waitForIdle()
   if (!ds.roundOver) ds.nextPhase()
+}
+
+const layoutFor = (state: TableDisplayState) =>
+  layoutTableCards({
+    width: boardSize.width,
+    height: boardSize.height,
+    cardHeight: boardSize.cardHeight,
+    self: selfKey.value,
+    state,
+  })
+
+const flipCards = async (
+  fromPoses: CardPose[],
+  toPoses: CardPose[],
+  options: { deal?: boolean; flipCard?: CardName | null } = {},
+) => {
+  const root = board.value
+  if (!root) return
+  const duration = motionDuration(reducedMotion.value, options.deal)
+  const fromByCard = new Map(fromPoses.map((pose) => [pose.card, pose]))
+  const animations: Promise<unknown>[] = []
+
+  for (const pose of toPoses) {
+    const prev = fromByCard.get(pose.card)
+    const el = root.querySelector<HTMLElement>(`[data-card="${pose.card}"]`)
+    if (!prev || !el) continue
+    const moved = prev.x !== pose.x || prev.y !== pose.y
+    const flipped = options.flipCard === pose.card || prev.faceUp !== pose.faceUp
+    if (!moved && !flipped) continue
+
+    if (options.flipCard === pose.card) faceUpOverride.value[pose.card] = false
+    const turn = options.flipCard === pose.card || (!prev.faceUp && pose.faceUp)
+    const frames = reducedMotion.value
+      ? [
+          { opacity: 0.35, transform: `translate(${pose.x}px, ${pose.y}px)` },
+          { opacity: 1, transform: `translate(${pose.x}px, ${pose.y}px)` },
+        ]
+      : turn
+        ? [
+            { transform: `translate(${prev.x}px, ${prev.y}px) rotateY(0deg)` },
+            {
+              transform: `translate(${(prev.x + pose.x) / 2}px, ${(prev.y + pose.y) / 2}px) rotateY(90deg)`,
+              offset: 0.5,
+            },
+            { transform: `translate(${pose.x}px, ${pose.y}px) rotateY(0deg)` },
+          ]
+        : [
+            { transform: `translate(${prev.x}px, ${prev.y}px)` },
+            { transform: `translate(${pose.x}px, ${pose.y}px)` },
+          ]
+
+    if (turn) {
+      window.setTimeout(() => {
+        faceUpOverride.value[pose.card] = pose.faceUp
+      }, duration / 2)
+    }
+
+    const animation = el.animate(frames, {
+      duration,
+      easing: 'ease-out',
+      fill: 'forwards',
+    })
+    animations.push(
+      Promise.race([
+        animation.finished.then(() => animation),
+        new Promise<Animation>((resolve) => {
+          window.setTimeout(() => resolve(animation), duration + 120)
+        }),
+      ]),
+    )
+  }
+
+  const running = (await Promise.all(animations)) as Animation[]
+  faceUpOverride.value = {}
+  return running
+}
+
+const presentMove = async (move: GameMove) => {
+  if (!displayState.value || !rules.state) return
+  const next = applyMoveToDisplay(displayState.value, move, rules.state)
+  const fromPoses = layoutFor(displayState.value)
+  const toPoses = layoutFor(next)
+  const flipCard = move.type === 'draw-from-deck' ? (move.cards?.[0] ?? null) : null
+  const running = await flipCards(fromPoses, toPoses, { deal: move.type === 'deal', flipCard })
+  displayState.value = next
+  await nextTick()
+  for (const animation of running ?? []) animation.cancel()
+  const announcement = announceMove(move)
+  if (announcement) moveAnnouncement.value = announcement
+}
+
+const boardHasCards = (state: TableDisplayState) =>
+  state.hands.p1.length +
+    state.hands.p2.length +
+    state.field.length +
+    state.collections.p1.length +
+    state.collections.p2.length >
+  0
+
+const processMoves = async () => {
+  if (!tableReady || processingMoves) return
+  processingMoves = true
+  setBusy(true)
+  try {
+    while (seenMoves < rules.moveHistory.length) {
+      const move = rules.moveHistory[seenMoves]
+      seenMoves += 1
+      if (move) await presentMove(move)
+    }
+    if (rules.state) displayState.value = cloneDisplayState(rules.state)
+  } finally {
+    processingMoves = false
+    setBusy(false)
+    if (seenMoves < rules.moveHistory.length) void processMoves()
+  }
 }
 
 const measure = () => {
@@ -349,8 +494,10 @@ const selectMatchFromField = async () => {
 
 const playDrawPhase = async () => {
   if (ds.roundOver) return
+  await waitForIdle()
+  if (ds.roundOver) return
   draw()
-  await sleep()
+  await waitForIdle()
   if (ds.roundOver) return
   if (matchedCards.value.length === 2) {
     await errorOnTimeout(selectMatchFromField, 30000, 'match-on-draw', {
@@ -361,11 +508,11 @@ const playDrawPhase = async () => {
   } else {
     matchOrDiscard()
   }
-  await sleep()
+  await waitForIdle()
   if (ds.roundOver) return
   collect()
   rules.syncFromStores()
-  await sleep()
+  await waitForIdle()
   while (decisionIsPending.value) {
     await sleep()
   }
@@ -435,9 +582,43 @@ watch(
   },
 )
 
+watch(
+  () => rules.moveHistory.length,
+  (length) => {
+    if (length < seenMoves) {
+      seenMoves = 0
+      displayState.value = stackedDeckState()
+    }
+    void processMoves()
+  },
+  { flush: 'sync' },
+)
+
+watch(
+  () => rules.state,
+  (state) => {
+    if (!tableReady || !state || rules.moveHistory.length > 0 || busy.value) return
+    if (boardHasCards(state)) displayState.value = cloneDisplayState(state)
+  },
+)
+
 onMounted(() => {
   measure()
-  rules.syncFromStores()
+  reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!rules.state) rules.syncFromStores()
+  const history = rules.moveHistory
+  const freshDeal = history.length === 1 && history[0]?.type === 'deal'
+  const resumedBoard = history.length === 0 && !!rules.state && boardHasCards(rules.state)
+  displayState.value = resumedBoard
+    ? cloneDisplayState(rules.state!)
+    : freshDeal || history.length === 0
+      ? stackedDeckState()
+      : rules.state
+        ? cloneDisplayState(rules.state)
+        : stackedDeckState()
+  seenMoves = freshDeal || history.length === 0 ? 0 : history.length
+  tableReady = true
+  if (freshDeal || history.length > 0) void processMoves()
   const observer = new ResizeObserver(() => measure())
   if (board.value) observer.observe(board.value)
   onBeforeUnmount(() => observer.disconnect())
@@ -447,6 +628,7 @@ onMounted(() => {
 <style scoped>
 .motion-card {
   transition: none;
-  will-change: transform;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
 }
 </style>

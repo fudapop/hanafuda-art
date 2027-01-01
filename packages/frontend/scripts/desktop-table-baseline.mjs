@@ -19,11 +19,18 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:3000'
+const TABLE = process.env.TABLE === 'next' ? 'next' : 'classic'
+const GAME_URL = TABLE === 'next' ? `${BASE_URL.replace(/\/$/, '')}/?table=next` : BASE_URL
 const CPU_THROTTLE = Number(process.env.CPU_THROTTLE || 4)
 const VIEWPORT = { width: 1280, height: 800 }
 const OUT =
   process.env.BASELINE_OUT ||
-  resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/desktop-table-baseline.json')
+  resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    TABLE === 'next'
+      ? '../../../docs/desktop-table-baseline-next.json'
+      : '../../../docs/desktop-table-baseline.json',
+  )
 
 function percentile(values, p) {
   if (!values.length) return 0
@@ -99,10 +106,72 @@ async function clickPlayNow(page) {
 }
 
 async function waitForDeal(page) {
+  if (TABLE === 'next') {
+    await page.locator('[data-next-table]').waitFor({ timeout: 30000 })
+    await page.locator('[data-next-table][data-animating="false"]').waitFor({ timeout: 30000 })
+    await page.locator('[data-next-table] [data-zone="hand-self"]').first().waitFor({ timeout: 30000 })
+    return
+  }
   await page.locator('[data-board-player-hand] [role="option"]').first().waitFor({ timeout: 30000 })
 }
 
+async function waitForNextIdle(page) {
+  await page.locator('[data-next-table][data-animating="false"]').waitFor({ timeout: 30000 })
+}
+
+async function resolveNextDrawChoice(page) {
+  const match = page.locator('[data-next-table] [data-zone="field"]:not([disabled])')
+  if ((await match.count()) >= 2) {
+    await match.first().click()
+    await waitForNextIdle(page)
+  }
+}
+
+async function waitForNextSelect(page) {
+  const deadline = Date.now() + 30000
+  while (Date.now() < deadline) {
+    await resolveNextDrawChoice(page)
+    const stop = page.getByRole('button', { name: /^stop$/i })
+    if (await stop.count()) {
+      await stop.first().click()
+      await page.waitForTimeout(500)
+    }
+    const hand = page.locator('[data-next-table] [data-zone="hand-self"]:not([disabled])')
+    if (await hand.count()) return
+    const roundOver = page.getByText(/called stop|round is a draw|winner/i)
+    if (await roundOver.count()) return
+    await page.waitForTimeout(200)
+  }
+  throw new Error('Next table did not return to a local select phase')
+}
+
 async function playOneTurn(page) {
+  if (TABLE === 'next') {
+    await waitForNextSelect(page)
+    const handCards = page.locator('[data-next-table] [data-zone="hand-self"]:not([disabled])')
+    const count = await handCards.count()
+    if (!count) throw new Error('Next table capture sample has no playable hand card')
+    for (let i = 0; i < count; i++) {
+      await handCards.nth(i).click()
+      await page.waitForTimeout(200)
+      const discard = page.locator('[data-next-table] [data-discard]')
+      if (await discard.count()) {
+        await discard.click()
+        break
+      }
+      const match = page.locator('[data-next-table] [data-zone="field"]:not([disabled])')
+      if (await match.count()) {
+        await match.first().click()
+        break
+      }
+    }
+    await waitForNextIdle(page)
+    await resolveNextDrawChoice(page)
+    await page.waitForTimeout(3500)
+    await waitForNextSelect(page)
+    return
+  }
+
   const handCards = page.locator('[data-board-player-hand] [role="option"]')
   const count = await handCards.count()
   for (let i = 0; i < count; i++) {
@@ -131,7 +200,7 @@ async function runGame(page) {
   const client = await page.context().newCDPSession(page)
   await client.send('Emulation.setCPUThrottlingRate', { rate: CPU_THROTTLE })
 
-  await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 60000 })
+  await page.goto(GAME_URL, { waitUntil: 'networkidle', timeout: 60000 })
   await clickPlayNow(page)
 
   const dealStart = await page.evaluate(() => performance.now())
@@ -225,7 +294,7 @@ try {
   const lighthouse = await runLighthouse(BASE_URL)
   const result = {
     recordedAt: new Date().toISOString(),
-    table: 'classic',
+    table: TABLE,
     baseUrl: BASE_URL,
     viewport: VIEWPORT,
     cpuThrottle: CPU_THROTTLE,
