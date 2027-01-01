@@ -126,10 +126,38 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
   const field = input.state.field
   const cols = boardW < 520 ? 4 : 6
   const fieldGapX = Math.min(width + 6, (boardW - width - 16) / Math.max(cols, 1))
-  const fieldGapY = height * 0.62
   const fieldWidth = Math.min(cols, Math.max(field.length, 1)) * fieldGapX
-  const fieldOriginX = Math.max(8, (boardW - fieldWidth) / 2)
-  const fieldOriginY = Math.max(height + 12, boardH * 0.32)
+  const logClear = boardW >= 640 ? 320 : 8
+  const centeredFieldX = Math.max(8, (boardW - fieldWidth) / 2)
+  const fieldOriginX = Math.max(
+    centeredFieldX,
+    Math.min(logClear, Math.max(8, boardW - fieldWidth - width - 16)),
+  )
+  const fieldRows = Math.max(1, Math.ceil(Math.max(field.length, 1) / cols))
+  const selfHandY = playBottom - height - 8
+  let fieldGapY = height * 0.62
+  let fieldOriginY = Math.max(height + 12, boardH * 0.32)
+  const maxFieldBottom = selfHandY - 8
+  if (fieldOriginY + (fieldRows - 1) * fieldGapY + height > maxFieldBottom) {
+    if (fieldRows > 1) {
+      fieldGapY = Math.max(
+        height * 0.35,
+        (maxFieldBottom - fieldOriginY - height) / (fieldRows - 1),
+      )
+    }
+    if (fieldOriginY + (fieldRows - 1) * fieldGapY + height > maxFieldBottom) {
+      fieldOriginY = Math.max(8, maxFieldBottom - (fieldRows - 1) * fieldGapY - height)
+    }
+  }
+  // Keep the pile left of the field when that clears the event log; otherwise use the right side.
+  const deckLeft = fieldOriginX - width - 12
+  const deckRight = fieldOriginX + fieldWidth + 8
+  const deckX =
+    deckLeft >= logClear
+      ? clamp(deckLeft, 8, boardW - width)
+      : deckRight + width <= boardW - 8
+        ? clamp(deckRight, 8, boardW - width)
+        : clamp(deckLeft, 8, boardW - width)
   field.forEach((card, index) => {
     const col = index % cols
     const rowIndex = Math.floor(index / cols)
@@ -163,7 +191,7 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
     place({
       card,
       zone: 'deck',
-      x: 10,
+      x: deckX,
       y: fieldOriginY + Math.min(index, 6) * 0.6,
       z: 5 + index,
       faceUp: false,
@@ -197,7 +225,7 @@ export function layoutTableCards(input: TableLayoutInput): CardPose[] {
       place({
         card,
         zone: 'deck',
-        x: 10,
+        x: deckX,
         y: fieldOriginY,
         z: 1,
         faceUp: false,

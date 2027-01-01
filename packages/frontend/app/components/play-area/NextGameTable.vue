@@ -28,8 +28,8 @@
         />
         <span
           v-if="selectedCard === pose.card || matchedCards.includes(pose.card) || focusedCard === pose.card"
-          class="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-inset"
-          :class="focusedCard === pose.card ? 'ring-white' : 'ring-yellow-200'"
+          class="pointer-events-none absolute inset-0 rounded-[inherit] ring-inset"
+          :class="focusedCard === pose.card ? 'ring-4 ring-sky-300' : 'ring-2 ring-yellow-200'"
         />
       </button>
 

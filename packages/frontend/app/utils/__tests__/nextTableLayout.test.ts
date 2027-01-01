@@ -28,7 +28,9 @@ describe('next table layout', () => {
     expect(poses.find((pose) => pose.card === DECK[8])?.zone).toBe('hand-opponent')
     expect(poses.find((pose) => pose.card === DECK[8])?.faceUp).toBe(false)
     expect(poses.find((pose) => pose.card === DECK[16])?.zone).toBe('field')
+    expect(poses.find((pose) => pose.card === DECK[16])!.y).toBeGreaterThan(180)
     expect(poses.find((pose) => pose.card === DECK[24])?.zone).toBe('deck')
+    expect(poses.find((pose) => pose.card === DECK[24])!.x).toBeGreaterThan(120)
   })
 
   it('moves a captured card to the collection without dropping it', () => {
@@ -127,5 +129,14 @@ describe('next table layout', () => {
       expect(pose.x + size.width).toBeLessThanOrEqual(width)
       expect(pose.y + size.height).toBeLessThanOrEqual(height)
     }
+
+    const selfHand = poses.filter((pose) => pose.zone === 'hand-self')
+    const fieldPoses = poses.filter((pose) => pose.zone === 'field')
+    const handTop = Math.min(...selfHand.map((pose) => pose.y))
+    for (const pose of fieldPoses) {
+      expect(pose.y + size.height).toBeLessThanOrEqual(handTop)
+      expect(pose.x).toBeGreaterThanOrEqual(300)
+    }
+    expect(poses.find((pose) => pose.zone === 'deck')!.x).toBeGreaterThanOrEqual(300)
   })
 })
