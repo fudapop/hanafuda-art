@@ -31,7 +31,7 @@ resource "cloudflare_r2_bucket_cors" "static" {
 }
 
 # Archive source bytes separately from the existing public derivative bucket.
-# Placement is a hint, not a residency guarantee. See ../r2-card-assets.md.
+# Placement is a hint, not a residency guarantee. See ../../docs/assets.md.
 resource "cloudflare_r2_bucket" "private" {
   account_id    = var.cloudflare_account_id
   name          = "fudapop-private"
