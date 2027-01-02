@@ -11,7 +11,7 @@ This file is the entry point for coding agents. Read it before changing the repo
 - Do not bump `packages/frontend/package.json` `version` in a normal pull request. That field is the version players see.
 - Releases are cut every Sunday at 00:00 UTC by `.github/workflows/release.yml`, and when that workflow is run manually. `pnpm release` still prepares the version bump locally: it moves `Recent changes` into a dated section and leaves an empty `## Recent changes` heading. The workflow tags `vYYYY.M.MICRO` after the release commit reaches `main`. Do not tag by hand.
 - Coding agents push branches only and never open pull requests. The owner's account opens pull requests.
-- CodeRabbit reviews a pull request only when it has the `review:coderabbit` label.
+- Cursor Bugbot is the only automatic reviewer. It comments only when it finds something, so a passing `Cursor Bugbot` check with no comments means a clean review. CodeRabbit runs only with the `review:coderabbit` label, and Greptile also runs only when a maintainer adds its label. Do not add those labels yourself.
 - Before pushing, run tests, typecheck, and lint.
 - A pull request that changes documented behavior must update that doc in the same pull request.
 
