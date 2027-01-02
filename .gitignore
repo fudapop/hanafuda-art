@@ -25,7 +25,12 @@ assets/HNFD*
 .genkit
 archive/
 .claude/
-.cursor/
+.cursor/*
+# Bugbot reads these from the repo
+!.cursor/BUGBOT.md
+!.cursor/config/
+.cursor/config/*
+!.cursor/config/bugbot.yaml
 .cursorrules
 .nuxtrc
 .context/
